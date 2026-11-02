@@ -1,12 +1,12 @@
 #include "renderer_2d.hpp"
-#include "texture_2d.hpp"
+#include "texture.hpp"
 #include <glad/gl.h>
 #include <SDL3/SDL_surface.h>
 #include <SDL3/SDL_pixels.h>
 
 namespace gep::renderer
 {
-	renderer_2d::renderer_2d()
+	renderer_2d::renderer_2d(renderer::camera& cam) :  view_camera(cam)
 	{
 		shader_program = shader{ "assets/shaders/vertex.glsl", "assets/shaders/frag.glsl" };
 		init_quad();
@@ -25,11 +25,17 @@ namespace gep::renderer
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	}
 
-	auto renderer_2d::draw_quad(const texture_2d& texture) const -> void
+	auto renderer_2d::draw_quad(const texture& texture, const core::transform& transform) const -> void
 	{
 		shader_program.bind();
+		texture.bind(0);
+		shader_program.set_int("texture_0", 0);
+		shader_program.set_matrix("u_projection", view_camera.get_projection_matrix());
+		shader_program.set_matrix("u_view", view_camera.get_view_matrix());
+		shader_program.set_matrix("u_model", transform.get_model_matrix());
+
 		glBindVertexArray(vao);
-		texture.bind();
+
 		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 	}
 

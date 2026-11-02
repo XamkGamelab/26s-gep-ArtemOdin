@@ -8,12 +8,13 @@ add_executable(GEP
     time/time_system.cpp
 	renderer/shader.cpp
 	renderer/renderer_2d.cpp
-	renderer/texture_2d.cpp
-
+    renderer/texture.cpp
+	renderer/camera.cpp
+	core/transform.cpp
 )
-
 target_compile_features(GEP PRIVATE cxx_std_23)
 target_link_libraries(GEP PRIVATE
+    glm::glm-header-only
 	SDL3::SDL3
 	SDL3_image::SDL3_image
 	GLAD

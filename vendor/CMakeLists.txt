@@ -20,6 +20,14 @@ FetchContent_Declare(
 	GIT_PROGRESS ON
 )
 
+FetchContent_Declare(
+	glm
+	GIT_REPOSITORY https://github.com/g-truc/glm.git
+	GIT_TAG 1.0.3 # 8d1fd52e5ab5590e2c81768ace50c72bae28f2ed
+	GIT_SHALLOW ON
+	GIT_PROGRESS ON
+)
+
 set(SDLIMAGE_ANI OFF CACHE BOOL "Support loading ANI animations" FORCE)
 set(SDLIMAGE_AVIF OFF CACHE BOOL "Support loading AVIF images" FORCE)
 set(SDLIMAGE_BMP OFF CACHE BOOL "Support loading BMP images" FORCE)
@@ -39,7 +47,7 @@ set(SDLIMAGE_XCF OFF CACHE BOOL "Support loading XCF images" FORCE)
 set(SDLIMAGE_XPM OFF CACHE BOOL "Support loading XPM images" FORCE)
 set(SDLIMAGE_XV OFF CACHE BOOL "Support loading XV images" FORCE)
 
-FetchContent_MakeAvailable(SDL3 SDL3_image)
+FetchContent_MakeAvailable(SDL3 SDL3_image glm)
 
 add_library(GLAD STATIC
     "${CMAKE_CURRENT_SOURCE_DIR}/glad/src/gl.c"

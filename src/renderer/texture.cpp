@@ -1,10 +1,10 @@
-#include "texture_2d.hpp"
+#include "texture.hpp"
 #include <glad/gl.h>
 #include <SDL3_image/SDL_image.h>
 
 namespace gep::renderer
 {
-	texture_2d::texture_2d(const char* t_path)
+	texture::texture(const char* t_path)
 	{
 		auto img_file = IMG_Load(t_path);
 		if (!img_file)
@@ -44,23 +44,25 @@ namespace gep::renderer
 		SDL_DestroySurface(rgba_file);
 	}
 
-	texture_2d::texture_2d(texture_2d&& rhs) noexcept : id(std::exchange(rhs.id, 0))
+	texture::texture(texture&& rhs) noexcept : id(std::exchange(rhs.id, 0))
 	{
+		width = (std::exchange(rhs.width, 0));
+		height = (std::exchange(rhs.height, 0));
 
 	}
 
-	texture_2d::~texture_2d()
+	texture::~texture()
 	{
 		clear();
 	}
 
-	auto texture_2d::bind() const noexcept -> void
+	auto texture::bind(uint16_t unit) const noexcept -> void
 	{
-		glActiveTexture(GL_TEXTURE0);
+		glActiveTexture(GL_TEXTURE0 + unit);
 		glBindTexture(GL_TEXTURE_2D, id);
 	}
 
-	auto texture_2d::clear() -> void
+	auto texture::clear() -> void
 	{
 		if (id != 0)
 		{
@@ -69,7 +71,7 @@ namespace gep::renderer
 		}
 	}
 
-	texture_2d& texture_2d::operator=(texture_2d&& rhs) noexcept
+	texture& texture::operator=(texture&& rhs) noexcept
 	{
 		if (this == &rhs)
 		{
@@ -79,6 +81,9 @@ namespace gep::renderer
 		clear();
 
 		id = std::exchange(rhs.id, 0);
+
+		width = (std::exchange(rhs.width, 0));
+		height = (std::exchange(rhs.height, 0));
 	}
 
 }

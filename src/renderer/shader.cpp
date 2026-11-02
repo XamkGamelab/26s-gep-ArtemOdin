@@ -3,6 +3,7 @@
 #include <glad/gl.h>
 #include <optional>
 #include <utility>
+#include <glm/gtc/type_ptr.hpp>
 
 namespace gep::renderer
 {
@@ -129,30 +130,38 @@ namespace gep::renderer
 		return false;
 	}
 
-	auto shader::set_int(const std::string& name, uint32_t value) const -> void
+	auto shader::set_int(const char* name, uint32_t value) const noexcept -> void
 	{
-		const GLint location = glGetUniformLocation(id, name.c_str());
+		int32_t location = -1;
 
-		if (location == -1) 
+		if (!try_get_uniform_location(name, location))
 		{
-			SDL_LogError(SDL_LOG_CATEGORY_GPU,
-				"Int location to set to not found");
-			return;
+				return;
 		}
 
 		glUniform1i(location, value);
 	}
 
-	auto shader::set_matrix(const std::string& name, const float* value) const -> void
+	auto shader::set_matrix(const char* name, const glm::mat4x4& value) const noexcept -> void
 	{
-		const GLint location = glGetUniformLocation(id, name.c_str());
+		int32_t location = -1;
 
-		if (location == -1)
+		if (!try_get_uniform_location(name, location))
+		{
+			return;
+		}
+		glUniformMatrix4fv(location, 1, GL_FALSE, glm::value_ptr(value));
+	}
+
+	auto shader::try_get_uniform_location(const char* name, int32_t& location) const noexcept -> bool
+	{
+		location = glGetUniformLocation(id, name);
+		if (location < 0)
 		{
 			SDL_LogError(SDL_LOG_CATEGORY_GPU,
 				"Matrix location to set to not found");
-			return;
+			return false;
 		}
-		glUniformMatrix4fv(location, 1, GL_FALSE, value);
+		return true;
 	}
 }

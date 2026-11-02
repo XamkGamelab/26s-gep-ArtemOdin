@@ -2,6 +2,7 @@
 #include <string_view>
 #include <cstdint>
 #include <iostream>
+#include <glm/fwd.hpp>
 
 namespace gep::renderer
 {
@@ -22,12 +23,13 @@ namespace gep::renderer
 		shader(shader&& rhs) noexcept;
 		shader& operator=(shader&& rhs) noexcept;
 
-		auto set_int(const std::string& name, uint32_t value) const -> void;
-		auto set_matrix(const std::string& name, const float* value) const -> void;
+		auto set_int(const char* name, uint32_t value) const noexcept -> void;
+		auto set_matrix(const char* name, const glm::mat4x4& value) const noexcept -> void;
 
 	private:
 		uint32_t id{ 0 };
 
 		auto compile_shader(uint32_t shader, const char* source) const -> bool;
+		auto try_get_uniform_location(const char* name, int32_t& location) const noexcept -> bool;
 	};
 }
