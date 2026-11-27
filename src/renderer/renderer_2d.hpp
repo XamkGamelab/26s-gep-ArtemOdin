@@ -13,7 +13,7 @@ namespace gep::renderer
 		~renderer_2d();
 
 		auto clear() const noexcept -> void;
-		auto draw_quad(const texture& texture, const core::transform& transform) const -> void;
+		auto draw_quad(const texture& texture, const core::component::transform& transform) const -> void;
 
 		renderer_2d(const renderer_2d&) = delete;
 		renderer_2d(renderer_2d&&) = delete;

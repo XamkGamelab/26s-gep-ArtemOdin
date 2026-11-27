@@ -10,8 +10,10 @@ add_executable(GEP
 	renderer/renderer_2d.cpp
     renderer/texture.cpp
 	renderer/camera.cpp
-	core/transform.cpp
-)
+    core/transform.cpp
+	core/IComponent.hpp
+	core/game_object.hpp
+    components/SpriteRenderer.cpp)
 target_compile_features(GEP PRIVATE cxx_std_23)
 target_link_libraries(GEP PRIVATE
     glm::glm-header-only

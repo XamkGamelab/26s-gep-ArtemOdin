@@ -17,9 +17,14 @@
 #include <glm/gtc/matrix_transform.hpp>
 
 #include "input/input_system.hpp"
+#include "time/time_system.hpp"
+
 #include "renderer/renderer_2d.hpp"
 #include "renderer/texture.hpp"
 #include "core/transform.hpp"
+#include "core/game_object.hpp"
+#include "core/IComponent.hpp"
+#include "components/SpriteRenderer.hpp"
 #include "renderer/camera.hpp"
 
 
@@ -78,6 +83,8 @@ auto gep::game::run() -> void
 	SDL_GetWindowSize(window_handle, &window_width, &window_height);
 
 	auto& input_system = input::input_system::instance();
+	auto& time_system = gep::time::time_system::instance();
+
 
 	auto speed = 5.0f;
 
@@ -91,11 +98,17 @@ auto gep::game::run() -> void
 	glm::quat rotation1{ 1.0f, 0.0f, 0.0f, 0.0f };
 	glm::quat rotation2{ 1.0f, 0.0f, 0.0f, 0.0f };
 
-	glm::vec3 scale { 1.0f };
+	glm::vec3 scale1 { 1.0f };
+	glm::vec3 scale2 { 3.0f };
 
-	core::transform transform_1{ position1 , rotation1, scale};
-	core::transform transform_2{ position2 , rotation2, scale };
-	
+	core::game_object go1("GameObject1");
+	go1.add_component<core::component::transform>(position1, rotation1, scale1);
+	core::component::transform* transform_1 = go1.get_component<core::component::transform>();
+
+	core::game_object go2("GameObject2");
+	go2.add_component<core::component::transform>(position2, rotation2, scale2);
+	core::component::transform* transform_2 = go2.get_component<core::component::transform>();
+
 	renderer::camera main_camera{(float)window_width, (float)window_height, 3.0f};
 
 	main_camera.set_position(cam_position);
@@ -108,10 +121,13 @@ auto gep::game::run() -> void
 
 
 	renderer::texture texture1{"assets/textures/awesomeface.png"};
+	go1.add_component<core::component::SpriteRenderer>();
+	go2.add_component<core::component::SpriteRenderer>();
 
 	while (is_running)
 	{
 		input_system.update();
+		time_system.Tick();
 
 		SDL_Event event;
 		while (SDL_PollEvent(&event))
@@ -133,28 +149,34 @@ auto gep::game::run() -> void
 
 		renderer.clear();
 
-		rotation1 = transform_1.get_rotation();
+		rotation1 = transform_1->get_rotation();
 
-		float delta = 0.3f;
+		float delta = 100 * time_system.GetDeltaTime();
 
 		glm::quat delta_rotation = glm::angleAxis(glm::radians(delta), z_axis);
 
 		rotation1 *= delta_rotation;
 
-		transform_1.set_rotation(rotation1);
+		transform_1->set_rotation(rotation1);
+
+		transform_1->Update(time_system.GetDeltaTime());
 
 
-
-		rotation2 = transform_2.get_rotation();
+		rotation2 = transform_2->get_rotation();
 
 		delta_rotation = glm::angleAxis(glm::radians(delta), x_axis);
 
 		rotation2 *= delta_rotation;
 
-		transform_2.set_rotation(rotation2);
+		transform_2->set_rotation(rotation2);
 
-		renderer.draw_quad(texture1, transform_1);
-		renderer.draw_quad(texture1, transform_2);
+		transform_2->Update(time_system.GetDeltaTime());
+
+		renderer.draw_quad(texture1, *transform_1);
+		renderer.draw_quad(texture1, *transform_2);
+
+		go1.get_component<core::component::SpriteRenderer>()->Update(time_system.GetDeltaTime());
+		go2.get_component<core::component::SpriteRenderer>()->Update(time_system.GetDeltaTime());
 
 		SDL_GL_SwapWindow(window_handle);
 	}

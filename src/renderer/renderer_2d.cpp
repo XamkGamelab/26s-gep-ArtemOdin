@@ -25,7 +25,7 @@ namespace gep::renderer
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	}
 
-	auto renderer_2d::draw_quad(const texture& texture, const core::transform& transform) const -> void
+	auto renderer_2d::draw_quad(const texture& texture, const core::component::transform& transform) const -> void
 	{
 		shader_program.bind();
 		texture.bind(0);
