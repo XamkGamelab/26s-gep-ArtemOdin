@@ -142,6 +142,18 @@ namespace gep::renderer
 		glUniform1i(location, value);
 	}
 
+	auto shader::set_color(const char* name, const glm::vec4& value) const noexcept -> void
+	{
+		int32_t location = -1;
+
+		if (!try_get_uniform_location(name, location))
+		{
+			    return;
+		}
+
+		glUniform4f(location, value.x, value.y, value.z, value.w);
+	}
+
 	auto shader::set_matrix(const char* name, const glm::mat4x4& value) const noexcept -> void
 	{
 		int32_t location = -1;

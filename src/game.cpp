@@ -18,6 +18,8 @@
 
 #include "input/input_system.hpp"
 #include "time/time_system.hpp"
+#include "core/ResourceManager.hpp"
+#include "core/Scene.hpp"
 
 #include "renderer/renderer_2d.hpp"
 #include "renderer/texture.hpp"
@@ -84,6 +86,8 @@ auto gep::game::run() -> void
 
 	auto& input_system = input::input_system::instance();
 	auto& time_system = gep::time::time_system::instance();
+	auto& resource_manager = gep::core::ResourceManager::instance();
+	auto& scene = gep::core::Scene::instance();
 
 
 	auto speed = 5.0f;
@@ -98,31 +102,34 @@ auto gep::game::run() -> void
 	glm::quat rotation1{ 1.0f, 0.0f, 0.0f, 0.0f };
 	glm::quat rotation2{ 1.0f, 0.0f, 0.0f, 0.0f };
 
-	glm::vec3 scale1 { 1.0f };
-	glm::vec3 scale2 { 3.0f };
+	glm::vec3 scale1 { 1.0f};
+	glm::vec3 scale2 { 1.0f};
 
-	core::game_object go1("GameObject1");
-	go1.add_component<core::component::transform>(position1, rotation1, scale1);
-	core::component::transform* transform_1 = go1.get_component<core::component::transform>();
+	core::game_object* go1 =  scene.create_gameobject("GameObject1", position1, rotation1, scale1);
 
-	core::game_object go2("GameObject2");
-	go2.add_component<core::component::transform>(position2, rotation2, scale2);
-	core::component::transform* transform_2 = go2.get_component<core::component::transform>();
+	core::game_object* go2 = scene.create_gameobject("GameObject2", position2, rotation2, scale2);
 
-	renderer::camera main_camera{(float)window_width, (float)window_height, 3.0f};
+	renderer::camera* main_camera = scene.create_camera((float)window_width, (float)window_height, 3.0f);
 
-	main_camera.set_position(cam_position);
-
-	renderer::renderer_2d renderer{ main_camera };
+	main_camera->set_position(cam_position);
 
 	glm::vec3 x_axis{ 1.0f, 0.0f, 0.0f };
 	glm::vec3 y_axis{ 0.0f, 1.0f, 0.0f };
 	glm::vec3 z_axis{ 0.0f, 0.0f, 1.0f };
 
+	renderer::renderer_2d renderer{};
 
-	renderer::texture texture1{"assets/textures/awesomeface.png"};
-	go1.add_component<core::component::SpriteRenderer>();
-	go2.add_component<core::component::SpriteRenderer>();
+	renderer::texture* texture1 = resource_manager.load_texture("assets/textures/awesomeface.png");
+
+	go1->add_component<core::component::SpriteRenderer>(&renderer);
+	go2->add_component<core::component::SpriteRenderer>(&renderer);
+
+	go1->get_component<core::component::SpriteRenderer>()->set_color(glm::vec4{ 1.0f, 0.0f, 0.0f, 1.0f });
+	go1->get_component<core::component::SpriteRenderer>()->set_texture(texture1);
+	go1->get_component<core::component::SpriteRenderer>()->set_size(glm::vec2{ 1.0f, 0.5f });
+
+	go2->get_component<core::component::SpriteRenderer>()->set_color(glm::vec4{ 0.0f, 1.0f, 0.0f, 1.0f });
+	go2->get_component<core::component::SpriteRenderer>()->set_size(glm::vec2{ 0.5f, 1.0f });
 
 	while (is_running)
 	{
@@ -149,7 +156,7 @@ auto gep::game::run() -> void
 
 		renderer.clear();
 
-		rotation1 = transform_1->get_rotation();
+		rotation1 = go1->get_transform().get_rotation();
 
 		float delta = 100 * time_system.GetDeltaTime();
 
@@ -157,26 +164,18 @@ auto gep::game::run() -> void
 
 		rotation1 *= delta_rotation;
 
-		transform_1->set_rotation(rotation1);
+		go1->get_transform().set_rotation(rotation1);
 
-		transform_1->Update(time_system.GetDeltaTime());
-
-
-		rotation2 = transform_2->get_rotation();
+		rotation2 = go2->get_transform().get_rotation();
 
 		delta_rotation = glm::angleAxis(glm::radians(delta), x_axis);
 
 		rotation2 *= delta_rotation;
 
-		transform_2->set_rotation(rotation2);
+		go2->get_transform().set_rotation(rotation2);
 
-		transform_2->Update(time_system.GetDeltaTime());
-
-		renderer.draw_quad(texture1, *transform_1);
-		renderer.draw_quad(texture1, *transform_2);
-
-		go1.get_component<core::component::SpriteRenderer>()->Update(time_system.GetDeltaTime());
-		go2.get_component<core::component::SpriteRenderer>()->Update(time_system.GetDeltaTime());
+		scene.Update(time_system.GetDeltaTime());
+		scene.Draw(time_system.GetDeltaTime());
 
 		SDL_GL_SwapWindow(window_handle);
 	}

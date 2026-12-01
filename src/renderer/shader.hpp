@@ -24,6 +24,7 @@ namespace gep::renderer
 		shader& operator=(shader&& rhs) noexcept;
 
 		auto set_int(const char* name, uint32_t value) const noexcept -> void;
+		auto set_color(const char* name, const glm::vec4& value) const noexcept -> void;
 		auto set_matrix(const char* name, const glm::mat4x4& value) const noexcept -> void;
 
 	private:

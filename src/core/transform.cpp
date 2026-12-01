@@ -4,9 +4,9 @@
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/gtx/quaternion.hpp>
 
-namespace gep::core::component
+namespace gep::core
 {
-	transform::transform(game_object* gameobject, glm::vec3 pos, glm::quat rot, glm::vec3 scal) : IComponent(gameobject)
+	transform::transform(glm::vec3 pos, glm::quat rot, glm::vec3 scal)
 	{
 		position = pos;
 		rotation = rot;
@@ -59,10 +59,5 @@ namespace gep::core::component
 	auto transform::get_scale() const noexcept -> glm::vec3
 	{
 		return scale;
-	}
-
-	auto transform::Update(float deltaTime) noexcept -> void
-	{
-		SDL_Log("Updating Transform of %s", owner->get_object_name().c_str());
 	}
 }

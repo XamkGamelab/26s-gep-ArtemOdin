@@ -1,6 +1,7 @@
 #pragma once
 #include <string_view>
 #include <cstdint>
+#include <SDL3_image/SDL_image.h>
 
 namespace gep::renderer
 {

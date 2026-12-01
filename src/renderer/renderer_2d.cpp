@@ -3,12 +3,16 @@
 #include <glad/gl.h>
 #include <SDL3/SDL_surface.h>
 #include <SDL3/SDL_pixels.h>
+#include "../Core/ResourceManager.hpp"
 
 namespace gep::renderer
 {
-	renderer_2d::renderer_2d(renderer::camera& cam) :  view_camera(cam)
+	renderer_2d::renderer_2d()
 	{
-		shader_program = shader{ "assets/shaders/vertex.glsl", "assets/shaders/frag.glsl" };
+		auto& resource_manager = gep::core::ResourceManager::instance();
+
+		shader_program = resource_manager.load_shader( "assets/shaders/vertex.glsl",
+			"assets/shaders/frag.glsl");
 		init_quad();
 	}
 
@@ -17,7 +21,7 @@ namespace gep::renderer
 		glDeleteVertexArrays(1, &vao);
 		glDeleteBuffers(1, &vbo);
 		glDeleteBuffers(1, &ebo);
-		shader_program.clear();
+		shader_program->clear();
 	}
 
 	auto renderer_2d::clear() const noexcept -> void
@@ -25,14 +29,26 @@ namespace gep::renderer
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	}
 
-	auto renderer_2d::draw_quad(const texture& texture, const core::component::transform& transform) const -> void
+	auto renderer_2d::draw_quad(const renderer::camera* view_camera, const texture* texture, const core::transform& transform, const glm::vec4& color,
+		const glm::vec2& size) const -> void
 	{
-		shader_program.bind();
-		texture.bind(0);
-		shader_program.set_int("texture_0", 0);
-		shader_program.set_matrix("u_projection", view_camera.get_projection_matrix());
-		shader_program.set_matrix("u_view", view_camera.get_view_matrix());
-		shader_program.set_matrix("u_model", transform.get_model_matrix());
+		shader_program->bind();
+		if (texture != nullptr) 
+		{
+			texture->bind(0);
+			shader_program->set_int("texture_0", 0);
+			shader_program->set_int("texture_included", 1);
+		}
+		else
+			shader_program->set_int("texture_included", 0);
+		
+		shader_program->set_color("color_0", color);
+		shader_program->set_matrix("u_projection", view_camera->get_projection_matrix());
+		shader_program->set_matrix("u_view", view_camera->get_view_matrix());
+
+		glm::mat4 model = transform.get_model_matrix();
+		model = glm::scale(model, glm::vec3(size.x, size.y, 1.0f));
+		shader_program->set_matrix("u_model", model);
 
 		glBindVertexArray(vao);
 

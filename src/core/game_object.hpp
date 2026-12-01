@@ -1,8 +1,11 @@
 #pragma once
 #include "IComponent.hpp"
+#include "IDrawableComponent.hpp"
 #include <memory>
 #include <string>
 #include <vector>
+#include <utility>
+#include "transform.hpp"
 
 namespace gep::core
 {
@@ -10,7 +13,8 @@ namespace gep::core
 	{
 
 	    public:
-	       game_object(std::string objectname)
+	       game_object(std::string objectname, glm::vec3 position, glm::quat rotation, glm::vec3 scale) 
+			   : Transform(position, rotation, scale)
 		   {
 			  name = objectname;
 		   }
@@ -28,24 +32,55 @@ namespace gep::core
 		 template <component_type T>
 		 auto get_component() -> T*;
 
-		 auto get_object_name() const noexcept -> const std::string&
+		 auto get_name() const noexcept -> const std::string&
 		 {
 			 return name;
 		 }
 
+		 auto get_transform() noexcept -> transform&
+		 {
+			 return Transform;
+		 }
+
+		 auto Update(float deltaTime) noexcept
+		 {
+			 for (const auto& component : components)
+			 {
+				 component->Update(deltaTime);
+			 }
+		 }
+
+		 auto Draw(const renderer::camera* camera, float deltaTime) noexcept
+		 {
+			 for (const auto& component : drawableComponents)
+			 {
+				 component->Update(deltaTime);
+				 component->Draw(camera);
+			 }
+		 }
+
 	    private:
 		 std::vector<std::unique_ptr<IComponent>> components;
+		 std::vector<std::unique_ptr<IDrawableComponent>> drawableComponents;
 		 std::string name;
+		 transform Transform;
 	};
 
 	template <component_type T, typename... Args>
 	inline auto game_object::add_component(Args&&... args) -> T*
 	{
-		std::unique_ptr<T> component = std::make_unique<T>(this, std::move(args)...);
+		std::unique_ptr<T> component = std::make_unique<T>(this, std::forward<Args>(args)...);
 
 		T* pointer = component.get();
 
-		components.push_back(std::move(component));
+		if(std::derived_from<T, IDrawableComponent>)
+		{
+			drawableComponents.push_back(std::move(component));
+		}
+		else
+		{
+			components.push_back(std::move(component));
+		}
 
 		return pointer;
 
@@ -58,7 +93,14 @@ namespace gep::core
 
 		T* pointer = component.get();
 
-		components.push_back(std::move(component));
+		if(std::derived_from<T, IDrawableComponent>)
+		{
+			drawableComponents.push_back(std::move(component));
+		}
+		else
+		{
+			components.push_back(std::move(component));
+		}
 
 		return pointer;
 
@@ -67,13 +109,27 @@ namespace gep::core
 	template <component_type T>
 	inline auto game_object::get_component() -> T*
 	{
-		for (auto& component : components)
+		if constexpr (std::derived_from<T, IDrawableComponent>)
 		{
-			T* pointer = dynamic_cast<T*>(component.get());
+			for (auto& component : drawableComponents)
+			{
+				T* pointer = dynamic_cast<T*>(component.get());
 
-			if (pointer != nullptr)
-				return pointer;
-			
+				if (pointer != nullptr)
+					return pointer;
+
+			}
+		}
+		else 
+		{
+			for (auto& component : components)
+			{
+				T* pointer = dynamic_cast<T*>(component.get());
+
+				if (pointer != nullptr)
+					return pointer;
+
+			}
 		}
 
 		return nullptr;

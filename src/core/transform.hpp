@@ -4,17 +4,15 @@
 #include <glm/gtc/quaternion.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include "IComponent.hpp"
-#include "game_object.hpp"
 
-namespace gep::core::component
+namespace gep::core
 {
-	using component = core::IComponent;
 
-	class [[nodiscard]] transform : public component
+	class [[nodiscard]] transform
 	{
 	public:
 
-		transform(game_object* gameobject, glm::vec3 pos, glm::quat rot, glm::vec3 scal);
+		transform(glm::vec3 pos, glm::quat rot, glm::vec3 scal);
 		~transform();
 
 		transform(const transform&) = delete;
@@ -33,8 +31,6 @@ namespace gep::core::component
 		auto get_rotation() const noexcept -> glm::quat;
 
 		auto get_scale() const noexcept -> glm::vec3;
-
-		auto Update(float deltaTime) noexcept -> void override;
 
 	private:
 		glm::vec3 position{ 0 };

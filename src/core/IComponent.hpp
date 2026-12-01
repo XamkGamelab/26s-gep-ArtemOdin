@@ -8,10 +8,10 @@ namespace gep::core
 	class  IComponent
 	{
 	    public:
-		   IComponent(game_object* gameobject)
-		   {
-			 owner = gameobject;
-		   }
+		 IComponent(game_object* gameobject)
+		 {
+			owner = gameobject;
+		 }
 		 virtual ~IComponent() = default;
 		 virtual auto Update(float deltaTime) noexcept -> void {};
 		 
