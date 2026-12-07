@@ -12,6 +12,11 @@ namespace gep::renderer
 	public:
 		renderer_2d();
 		~renderer_2d();
+		static auto instance() -> renderer_2d&
+		{
+			static renderer_2d static_instance;
+			return static_instance;
+		}
 
 		auto clear() const noexcept -> void;
 		auto draw_quad(const renderer::camera* view_camera,const texture* texture, const core::transform& transform, const glm::vec4& color,

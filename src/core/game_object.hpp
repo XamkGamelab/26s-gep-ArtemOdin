@@ -73,7 +73,7 @@ namespace gep::core
 
 		T* pointer = component.get();
 
-		if(std::derived_from<T, IDrawableComponent>)
+		if constexpr (std::derived_from<T, IDrawableComponent>)
 		{
 			drawableComponents.push_back(std::move(component));
 		}
@@ -93,7 +93,7 @@ namespace gep::core
 
 		T* pointer = component.get();
 
-		if(std::derived_from<T, IDrawableComponent>)
+		if constexpr(std::derived_from<T, IDrawableComponent>)
 		{
 			drawableComponents.push_back(std::move(component));
 		}

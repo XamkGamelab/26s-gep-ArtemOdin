@@ -17,7 +17,11 @@ add_executable(GEP
     components/SpriteRenderer.cpp 
 	core/ResourceManager.cpp
     core/Scene.cpp
+    components/Enemy.cpp 
+	towerdefence/EnemyManager.cpp
+	towerdefence/EnemyTypes.hpp
 )
+
 target_compile_features(GEP PRIVATE cxx_std_23)
 target_link_libraries(GEP PRIVATE
     glm::glm-header-only
@@ -25,7 +29,9 @@ target_link_libraries(GEP PRIVATE
 	SDL3_image::SDL3_image
 	GLAD
 )
-
+target_include_directories(GEP PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}
+)
 set(ASSETS_INPUT_DIRECTORY 
 	"${CMAKE_SOURCE_DIR}/assets" 
 	CACHE STRING "Input directory of in-game assets")

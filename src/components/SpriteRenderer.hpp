@@ -1,9 +1,8 @@
 #pragma once
-#include "../core/IDrawableComponent.hpp"
-#include "../renderer/texture.hpp"
-#include "../renderer/camera.hpp"
-#include "../core/game_object.hpp"
-#include "../renderer/renderer_2d.hpp"
+#include "core/IDrawableComponent.hpp"
+#include "renderer/texture.hpp"
+#include "renderer/camera.hpp"
+#include "core/game_object.hpp"
 #include <vector>
 
 namespace gep::core::component
@@ -12,11 +11,7 @@ namespace gep::core::component
 	class [[nodiscard]] SpriteRenderer: public IDrawableComponent
 	{
 	   public:
-		SpriteRenderer(game_object* gameobject, renderer::renderer_2d* Renderer) 
-			: IDrawableComponent(gameobject)
-		   {
-			   quad_renderer = Renderer;
-		   }
+		SpriteRenderer(game_object* gameobject) : IDrawableComponent(gameobject){}
 		~SpriteRenderer();
 
 		SpriteRenderer(const SpriteRenderer&) = delete;
@@ -33,7 +28,6 @@ namespace gep::core::component
 		auto set_layer(int value) noexcept -> void;
 
 	   private:
-		   renderer::renderer_2d* quad_renderer;
 		   renderer::texture* sprite_texture = nullptr;
 		   glm::vec4 color{ 1.0f };
 		   glm::vec2 size{ 1.0f };
