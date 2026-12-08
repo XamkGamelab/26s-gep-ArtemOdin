@@ -33,7 +33,7 @@ namespace gep::core::component
 		{
 			glm::vec3 direction = glm::normalize(currentCheckpoint - owner->get_transform().get_position());
 			owner->get_transform().set_position(owner->get_transform().get_position() + direction * moveSpeed * deltaTime);
-			//owner->get_transform().set_rotation(glm::quatLookAt(direction, glm::vec3(1.0f, 0.0f, 0.0f)));
+			owner->get_transform().LookAt(currentCheckpoint);
 		}
 		else
 		{
@@ -44,6 +44,17 @@ namespace gep::core::component
 			}
 			currentCheckpoint = gep::towerdefence::EnemyManager::instance().pathCheckpoints[currentCheckpointIndex];
 
+		}
+	}
+
+	auto Enemy::TakeDamage(float damage) noexcept -> void
+	{
+		SDL_Log("Enemy damaged");
+		health -= damage;
+		if (health <= 0.0f)
+		{
+			gep::towerdefence::EnemyManager::instance().EnemyRemoved(this);
+			SDL_Log("Enemy removed");
 		}
 	}
 

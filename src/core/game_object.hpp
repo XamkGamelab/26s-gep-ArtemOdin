@@ -59,6 +59,8 @@ namespace gep::core
 			 }
 		 }
 
+		 bool toRemove = false;
+
 	    private:
 		 std::vector<std::unique_ptr<IComponent>> components;
 		 std::vector<std::unique_ptr<IDrawableComponent>> drawableComponents;

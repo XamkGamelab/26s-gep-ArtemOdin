@@ -29,6 +29,7 @@ namespace gep::core
 			return &gameobjects;
 		}
 		auto remove_gameobject(std::string objectname) noexcept -> void;
+		auto remove_gameobject(game_object* gameobject) noexcept -> void;
 
 		auto create_camera(float width, float height, float size) -> renderer::camera* 
 		{

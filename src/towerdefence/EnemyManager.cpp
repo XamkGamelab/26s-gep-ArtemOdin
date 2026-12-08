@@ -2,6 +2,7 @@
 #include "components/SpriteRenderer.hpp"
 #include "core/Scene.hpp"
 #include "core/game_object.hpp"
+#include "TowerManager.hpp"
 #include <random>
 
 namespace gep::towerdefence
@@ -72,6 +73,9 @@ namespace gep::towerdefence
 			enemy->add_component<gep::core::component::SpriteRenderer>();
 			enemy->add_component<gep::core::component::Enemy>(waveset[randomIndex]);
 			spawnInterval = std::uniform_real_distribution<float>(spawnDelayMin, spawnDelayMax)(gen);
+
+			spawnedEnemies.push_back(enemy->get_component<gep::core::component::Enemy>());
+
 		}
 
 		if (enemiesLeft <= 0 && wave < 5) 
@@ -81,6 +85,30 @@ namespace gep::towerdefence
 			enemyCount += static_cast<int>(enemyCount * enemyCountRate);
 			SetWave();
 		}
+	}
+
+	auto EnemyManager::EnemyRemoved(Enemy* enemy) noexcept -> void
+	{
+		enemiesLeft--;
+
+		auto& towerManager = TowerManager::instance();
+		towerManager.EnemyRemoved(enemy);
+
+
+		auto start = spawnedEnemies.begin();
+		auto end = spawnedEnemies.end();
+		for (auto i = start; i != end; i++)
+		{
+			Enemy* spawnedEnemy = *i;
+			if (spawnedEnemy == enemy) 
+			{
+				spawnedEnemies.erase(i);
+				break;
+			}
+		}
+
+		auto& scene = gep::core::Scene::instance();
+		scene.remove_gameobject(enemy->get_game_object());
 	}
 
 }

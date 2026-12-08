@@ -21,6 +21,7 @@
 #include "core/ResourceManager.hpp"
 #include "core/Scene.hpp"
 #include "towerdefence/EnemyManager.hpp"
+#include "towerdefence/TowerManager.hpp"
 
 #include "renderer/renderer_2d.hpp"
 #include "renderer/texture.hpp"
@@ -91,6 +92,7 @@ auto gep::game::run() -> void
 	auto& resource_manager = gep::core::ResourceManager::instance();
 	auto& scene = gep::core::Scene::instance();
 	auto& enemy_manager = gep::towerdefence::EnemyManager::instance();
+	auto& tower_manager = gep::towerdefence::TowerManager::instance();
 
 	bool is_running = true;
 
@@ -105,6 +107,8 @@ auto gep::game::run() -> void
 	glm::vec3 z_axis{ 0.0f, 0.0f, 1.0f };
 
 	renderer::texture* texture1 = resource_manager.load_texture("assets/textures/awesomeface.png");
+
+	tower_manager.SpawnTower(glm::vec3(3.0f, 3.0f, 0.0f));
 
 	while (is_running)
 	{

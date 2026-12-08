@@ -40,6 +40,14 @@ namespace gep::core
 		rotation = value;
 	}
 
+	auto transform::LookAt(const glm::vec3& target) noexcept -> void
+	{
+		glm::vec3 direction = glm::normalize(target - position);
+
+		float angle = std::atan2(direction.y, direction.x);
+		set_rotation(glm::angleAxis(angle, glm::vec3(0.0f, 0.0f, 1.0f)));
+	}
+
 	auto transform::set_scale(const glm::vec3& value) noexcept -> void
 	{
 		scale = value;

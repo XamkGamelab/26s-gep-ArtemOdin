@@ -1,0 +1,39 @@
+#pragma once
+#include "core/IComponent.hpp"
+#include "core/game_object.hpp"
+#include "components/Tower.hpp"
+#include "components/Enemy.hpp"
+#include <vector>
+
+namespace gep::core::component
+{
+
+	class [[nodiscard]] TowerRange : public IComponent
+	{
+
+	public:
+		TowerRange(game_object* gameobject, Tower* tower);
+		~TowerRange();
+
+		TowerRange(const TowerRange&) = delete;
+		TowerRange& operator=(const TowerRange&) = delete;
+
+		auto Update(float deltaTime) noexcept -> void override;
+
+		auto UpdateRange() noexcept -> void;
+
+
+		
+
+	private:
+
+		auto Start() noexcept -> void;
+
+		Tower* tower;
+
+		std::vector<Enemy*> enemiesInRange;
+
+	};
+
+
+}

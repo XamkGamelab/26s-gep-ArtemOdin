@@ -4,10 +4,22 @@ namespace gep::core
 {
 	auto Scene::Update(float deltaTime) noexcept -> void
 	{
-		for (const auto& gameObject : gameobjects)
+		const size_t count = gameobjects.size();
+
+		for (size_t i = 0; i < count; ++i)
 		{
-			gameObject->Update(deltaTime);
+			game_object* gameObject = gameobjects[i].get();
+
+			if (gameObject && !gameObject->toRemove)
+			{
+				gameObject->Update(deltaTime);
+			}
 		}
+
+		std::erase_if(gameobjects, [](const auto& gameObject)
+			{
+				return !gameObject || gameObject->toRemove;
+			});
 	}
 
 	auto Scene::Draw(float deltaTime) noexcept -> void
@@ -49,10 +61,28 @@ namespace gep::core
 		{
 			game_object* gameObject = i->get();
 
-			if (gameObject->get_name() == objectname)
-				gameobjects.erase(i);
+			if (gameObject->get_name() == objectname) 
+			{
+				gameObject->toRemove = true;
+				break;
+			}
 		}
 
+	}
+
+	auto Scene::remove_gameobject(game_object* gameobject) noexcept -> void
+	{
+		auto start = gameobjects.begin();
+		auto end = gameobjects.end();
+		for (auto i = start; i != end; i++)
+		{
+			game_object* gameObject = i->get();
+			if (gameObject == gameobject) 
+			{
+				gameObject->toRemove = true;
+				break;
+			}
+		}
 	}
 
 

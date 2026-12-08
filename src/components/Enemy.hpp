@@ -9,8 +9,8 @@ namespace gep::core::component
 
 	class [[nodiscard]] Enemy : public IComponent
 	{
-		using EnemyType = gep::towerdefence::enemytypes::EnemyType;
-		using EnemyConfig = gep::towerdefence::enemytypes::EnemyConfig;
+		using EnemyType = towerdefence::enemytypes::EnemyType;
+		using EnemyConfig = towerdefence::enemytypes::EnemyConfig;
 
 	public:
 		Enemy(game_object* gameobject, const EnemyConfig& enemyConfig);
@@ -20,6 +20,7 @@ namespace gep::core::component
 		Enemy& operator=(const Enemy&) = delete;
 
 		auto Update(float deltaTime) noexcept -> void override;
+		auto TakeDamage(float damage) noexcept -> void;
 
 	private:
 

@@ -7,8 +7,9 @@ namespace gep::towerdefence
 {
 	class [[nodiscard]] EnemyManager
 	{
-		using EnemyType = gep::towerdefence::enemytypes::EnemyType;
-		using EnemyConfig = gep::towerdefence::enemytypes::EnemyConfig;
+		using EnemyType = towerdefence::enemytypes::EnemyType;
+		using EnemyConfig = towerdefence::enemytypes::EnemyConfig;
+		using Enemy = core::component::Enemy;
 
 	   public:
 		static auto instance() -> EnemyManager&
@@ -24,6 +25,10 @@ namespace gep::towerdefence
 
 		auto Update(float deltaTime) noexcept -> void;
 		
+		auto GetCurrentEnemies() const noexcept -> const std::vector<Enemy*>& { return spawnedEnemies; }
+
+		auto EnemyRemoved(Enemy* enemy) noexcept -> void;
+
 		std::vector<glm::vec3> pathCheckpoints;
 
 		glm::vec3 spawnPoint;
@@ -64,5 +69,7 @@ namespace gep::towerdefence
 	
 		std::map<EnemyType, EnemyConfig> enemyConfigs;
 		std::vector<EnemyConfig> waveset;
+
+		std::vector<Enemy*> spawnedEnemies;
 	};
 }

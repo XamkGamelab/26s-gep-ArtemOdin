@@ -26,6 +26,8 @@ namespace gep::core
 
 		auto set_scale(const glm::vec3& value) noexcept -> void;
 
+		auto LookAt(const glm::vec3& target) noexcept -> void;
+
 		auto get_position() const noexcept -> glm::vec3;
 
 		auto get_rotation() const noexcept -> glm::quat;

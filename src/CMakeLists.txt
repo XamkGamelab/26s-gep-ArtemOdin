@@ -18,7 +18,10 @@ add_executable(GEP
 	core/ResourceManager.cpp
     core/Scene.cpp
     components/Enemy.cpp 
+	components/Tower.cpp
+	components/TowerRange.cpp
 	towerdefence/EnemyManager.cpp
+	towerdefence/TowerManager.cpp
 	towerdefence/EnemyTypes.hpp
 )
 
