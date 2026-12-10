@@ -2,6 +2,7 @@
 #include "core/IComponent.hpp"
 #include "core/game_object.hpp"
 #include "Enemy.hpp"
+#include "towerdefence/TowerTypes.hpp"
 #include <vector>
 
 namespace gep::core::component
@@ -9,9 +10,10 @@ namespace gep::core::component
 
 	class [[nodiscard]] Tower : public IComponent
 	{
+		using TowerConfig = gep::towerdefence::towertypes::TowerConfig;
 
 	public:
-		Tower(game_object* gameobject);
+		Tower(game_object* gameobject, TowerConfig* towerConfig);
 		~Tower();
 
 		Tower(const Tower&) = delete;
@@ -25,19 +27,29 @@ namespace gep::core::component
 				targetEnemy = nullptr;
 			}
 		}
-
 		float range = 8.0f;
 		float damage = 20.0f;
 		float fireRate = 1.0f;
+
+		bool targetFirst = true;
+		bool targetLast = false;
+		bool targetStrong = false;
 
 		Enemy* targetEnemy = nullptr;
 
 	private:
 
 		auto Start() noexcept -> void;
+		auto FireEffect() noexcept -> void;
 
 		float cooldown = 0.0f;
-		
+
+		float fireEffectDuration = 0.25f;
+		float fireEffectTimer = 0.0f;
+		game_object* fireEffectObject = nullptr;
+		TowerConfig* config;
+
+
 	};
 
 

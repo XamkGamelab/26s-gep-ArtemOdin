@@ -48,13 +48,17 @@ namespace gep::core
 			 {
 				 component->Update(deltaTime);
 			 }
+
+			 for (const auto& component : drawableComponents)
+			 {
+				 component->Update(deltaTime);
+			 }
 		 }
 
 		 auto Draw(const renderer::camera* camera, float deltaTime) noexcept
 		 {
 			 for (const auto& component : drawableComponents)
 			 {
-				 component->Update(deltaTime);
 				 component->Draw(camera);
 			 }
 		 }

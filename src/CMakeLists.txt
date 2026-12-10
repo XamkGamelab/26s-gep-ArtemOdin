@@ -22,7 +22,9 @@ add_executable(GEP
 	components/TowerRange.cpp
 	towerdefence/EnemyManager.cpp
 	towerdefence/TowerManager.cpp
+    towerdefence/GameManager.cpp
 	towerdefence/EnemyTypes.hpp
+    towerdefence/TowerTypes.hpp
 )
 
 target_compile_features(GEP PRIVATE cxx_std_23)

@@ -1,7 +1,9 @@
 #include "Enemy.hpp"
 #include "SpriteRenderer.hpp"
 #include "towerdefence/EnemyManager.hpp"
+#include "towerdefence/GameManager.hpp"
 #include "core/ResourceManager.hpp"
+#include "renderer/texture.hpp"
 
 namespace gep::core::component
 {
@@ -16,7 +18,12 @@ namespace gep::core::component
 		currentCheckpoint = gep::towerdefence::EnemyManager::instance().pathCheckpoints[currentCheckpointIndex];
 		health = config.health;
 		moveSpeed = config.speed;
-		owner->get_component<gep::core::component::SpriteRenderer>()->set_texture(gep::core::ResourceManager::instance().load_texture("assets/textures/awesomeface.png"));
+		reward = config.reward;
+		renderer::texture* enemyTexture = core::ResourceManager::instance().load_texture(config.texturePath);
+
+		if(enemyTexture != nullptr)
+		 owner->get_component<gep::core::component::SpriteRenderer>()->set_texture(enemyTexture);
+
 		owner->get_component<gep::core::component::SpriteRenderer>()->set_color(config.color);
 		owner->get_component<core::component::SpriteRenderer>()->set_size(glm::vec2{ 1.0f, 1.0f });
 	}
@@ -40,9 +47,12 @@ namespace gep::core::component
 			currentCheckpointIndex++;
 			if (currentCheckpointIndex >= gep::towerdefence::EnemyManager::instance().pathCheckpoints.size())
 			{
-				currentCheckpointIndex = 0;
+				SDL_Log("GAME OVER");
 			}
-			currentCheckpoint = gep::towerdefence::EnemyManager::instance().pathCheckpoints[currentCheckpointIndex];
+			else 
+			{
+				currentCheckpoint = gep::towerdefence::EnemyManager::instance().pathCheckpoints[currentCheckpointIndex];
+			}
 
 		}
 	}
@@ -53,6 +63,7 @@ namespace gep::core::component
 		health -= damage;
 		if (health <= 0.0f)
 		{
+			gep::towerdefence::GameManager::instance().UpdateMoney(reward);
 			gep::towerdefence::EnemyManager::instance().EnemyRemoved(this);
 			SDL_Log("Enemy removed");
 		}

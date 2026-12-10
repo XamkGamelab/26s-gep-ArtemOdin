@@ -21,6 +21,12 @@ namespace gep::core::component
 
 		auto Update(float deltaTime) noexcept -> void override;
 		auto TakeDamage(float damage) noexcept -> void;
+		auto GetHealth() const noexcept -> float { return health; }
+		auto GetCheckpoint() const noexcept -> int { return currentCheckpointIndex; }
+		float DistanceToCheckpoint() const noexcept
+		{
+			return distance(owner->get_transform().get_position(), currentCheckpoint);
+		}
 
 	private:
 
@@ -29,6 +35,7 @@ namespace gep::core::component
 		glm::vec3 currentCheckpoint;
 		float health = 1.0f;
 		float moveSpeed = 1.0f;
+		float reward;
 		EnemyConfig config;
 
 		int currentCheckpointIndex = 0;

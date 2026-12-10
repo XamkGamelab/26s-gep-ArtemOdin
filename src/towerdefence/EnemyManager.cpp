@@ -11,16 +11,23 @@ namespace gep::towerdefence
 	{
 		pathCheckpoints =
 		{
-			 glm::vec3(-1.0f, -1.0f, 0.0f),
-			 glm::vec3(1.0f, 1.0f, 0.0f),
-			 glm::vec3(2.0f, -1.0f, 0.0f),
-
+			glm::vec3(-6.5f, 0.5f, 0.0f),
+			glm::vec3(-3.5f, 0.5f, 0.0f),
+			glm::vec3(-3.5f,  3.0f, 0.0f),
+			glm::vec3(-1.5f,  3.0f, 0.0f),
+			glm::vec3(-1.5f, -1.0f, 0.0f),
+			glm::vec3(1.0f, -1.0f, 0.0f),
+			glm::vec3(1.0f,  2.5f, 0.0f),
+			glm::vec3(3.5f,  2.5f, 0.0f),
+			glm::vec3(3.5f, 0.5f, 0.0f),
+			glm::vec3(10.0f, 0.5f, 0.0f),
 		};
 
 		spawnPoint = pathCheckpoints[0];
-		enemyConfigs[EnemyType::Normal] = { 100.0f, 1.0f, glm::vec4(1.0f, 0.0f, 0.0f, 1.0f) };
-		enemyConfigs[EnemyType::Fast] = { 50.0f, 2.0f, glm::vec4(0.0f, 1.0f, 0.0f, 1.0f) };
-		enemyConfigs[EnemyType::Tank] = { 200.0f, 0.5f, glm::vec4(0.0f, 0.0f, 1.0f, 1.0f) };
+		const char* texturePath = "assets/textures/awesomeface.png";
+		enemyConfigs[EnemyType::Normal] = { texturePath, 100.0f, 1.0f, glm::vec4(0.0f, 1.0f, 0.0f, 1.0f), 10.0f };
+		enemyConfigs[EnemyType::Fast] = { texturePath, 50.0f, 2.0f, glm::vec4(0.0f, 0.0f, 1.0f, 1.0f), 15.0f };
+		enemyConfigs[EnemyType::Tank] = { texturePath, 200.0f, 0.5f, glm::vec4(1.0f, 0.0f, 0.0f, 1.0f), 20.0f };
 
 		SetWave();
 

@@ -27,6 +27,11 @@ namespace gep::core::component
 		auto set_size(const glm::vec2& value) noexcept -> void;
 		auto set_layer(int value) noexcept -> void;
 
+		auto Color() const noexcept -> glm::vec4 
+		{
+			return color;
+		}
+
 	   private:
 		   renderer::texture* sprite_texture = nullptr;
 		   glm::vec4 color{ 1.0f };

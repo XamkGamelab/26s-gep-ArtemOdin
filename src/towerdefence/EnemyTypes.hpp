@@ -10,8 +10,10 @@ namespace gep::towerdefence::enemytypes
 
 	struct EnemyConfig
 	{
+		const char* texturePath;
 		float health;
 		float speed;
 		glm::vec4 color;
+		float reward;
 	};
 }

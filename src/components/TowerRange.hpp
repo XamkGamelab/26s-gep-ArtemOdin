@@ -22,8 +22,22 @@ namespace gep::core::component
 
 		auto UpdateRange() noexcept -> void;
 
-
+		auto GetTower() const noexcept -> Tower* 
+		{
+			return tower;
+		}
 		
+		auto ShowRange(bool value) noexcept -> void;
+
+		auto ActivateRange() noexcept -> void 
+		{
+			activated = true;
+		}
+
+		auto TowerRemoved() noexcept -> void
+		{
+			tower = nullptr;
+		}
 
 	private:
 
@@ -32,6 +46,8 @@ namespace gep::core::component
 		Tower* tower;
 
 		std::vector<Enemy*> enemiesInRange;
+
+		bool activated = false;
 
 	};
 

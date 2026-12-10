@@ -1,6 +1,7 @@
 #pragma once
 #include "components/Enemy.hpp"
-#include "components/Tower.hpp"
+#include "components/TowerRange.hpp"
+#include "TowerTypes.hpp"
 #include <map>
 
 namespace gep::towerdefence
@@ -8,7 +9,9 @@ namespace gep::towerdefence
 	class [[nodiscard]] TowerManager
 	{
 		using Enemy = core::component::Enemy;
-		using Tower = core::component::Tower;
+		using TowerRange = core::component::TowerRange;
+		using TowerType = towertypes::TowerType;
+		using TowerConfig = towertypes::TowerConfig;
 
 	public:
 		static auto instance() -> TowerManager&
@@ -26,7 +29,11 @@ namespace gep::towerdefence
 
 		auto EnemyRemoved(Enemy* enemy) noexcept -> void;
 
-		auto SpawnTower(glm::vec3 position) noexcept -> void;
+		auto SpawnTower(glm::vec3 position, TowerType type) noexcept -> TowerRange*;
+
+		auto RemoveTower(TowerRange* towerRange) noexcept -> void;
+
+		auto ShowRanges(bool value) noexcept -> void;
 
 	private:
 		TowerManager()
@@ -38,6 +45,7 @@ namespace gep::towerdefence
 
 		auto Start() noexcept -> void;
 
-		std::vector<Tower*> spawnedTowers;
+		std::map<TowerType, TowerConfig> towerConfigs;
+		std::vector<TowerRange*> spawnedTowerRanges;
 	};
 }

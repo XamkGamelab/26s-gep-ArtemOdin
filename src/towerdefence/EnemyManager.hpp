@@ -1,6 +1,6 @@
 #pragma once
 #include "components/Enemy.hpp"
-#include "towerdefence/EnemyTypes.hpp"
+#include "EnemyTypes.hpp"
 #include <map>
 
 namespace gep::towerdefence

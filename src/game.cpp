@@ -22,6 +22,8 @@
 #include "core/Scene.hpp"
 #include "towerdefence/EnemyManager.hpp"
 #include "towerdefence/TowerManager.hpp"
+#include "towerdefence/GameManager.hpp"
+#include "towerdefence/TowerTypes.hpp"
 
 #include "renderer/renderer_2d.hpp"
 #include "renderer/texture.hpp"
@@ -46,7 +48,7 @@ auto gep::game::init() noexcept -> bool
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 6);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
 
-	window_handle = SDL_CreateWindow("Gep", 1280, 720, SDL_WINDOW_RESIZABLE | SDL_WINDOW_OPENGL);
+	window_handle = SDL_CreateWindow("Gep", 1920, 1080, SDL_WINDOW_RESIZABLE | SDL_WINDOW_OPENGL);
 	if (window_handle == nullptr)
 	{
 		SDL_LogError(SDL_LOG_CATEGORY_VIDEO,
@@ -93,6 +95,7 @@ auto gep::game::run() -> void
 	auto& scene = gep::core::Scene::instance();
 	auto& enemy_manager = gep::towerdefence::EnemyManager::instance();
 	auto& tower_manager = gep::towerdefence::TowerManager::instance();
+	auto& game_manager = gep::towerdefence::GameManager::instance();
 
 	bool is_running = true;
 
@@ -106,9 +109,7 @@ auto gep::game::run() -> void
 	glm::vec3 y_axis{ 0.0f, 1.0f, 0.0f };
 	glm::vec3 z_axis{ 0.0f, 0.0f, 1.0f };
 
-	renderer::texture* texture1 = resource_manager.load_texture("assets/textures/awesomeface.png");
-
-	tower_manager.SpawnTower(glm::vec3(3.0f, 3.0f, 0.0f));
+	renderer::texture* defaultTexture = resource_manager.load_texture("assets/textures/awesomeface.png");
 
 	while (is_running)
 	{
@@ -126,7 +127,8 @@ auto gep::game::run() -> void
 
 			if (event.type == SDL_EVENT_WINDOW_RESIZED)
 			{
-				SDL_GetWindowSize(window_handle, &window_width, &window_height);
+				SDL_SetWindowSize(window_handle, window_width, window_height);
+				//SDL_GetWindowSize(window_handle, &window_width, &window_height);
 				SDL_Log("Window resized: %i %i", window_width, window_height);
 			}
 
@@ -137,6 +139,35 @@ auto gep::game::run() -> void
 		enemy_manager.instance().Update(time_system.GetDeltaTime());
 		scene.Update(time_system.GetDeltaTime());
 		scene.Draw(time_system.GetDeltaTime());
+
+
+		if (input_system.is_key_pressed(SDLK_1)) 
+		{
+			game_manager.ChoosePosition(1);
+			game_manager.ChooseTower(gep::towerdefence::towertypes::TowerType::Balanced);
+		}
+
+		if (input_system.is_key_pressed(SDLK_2))
+		{
+			game_manager.ChoosePosition(2);
+			game_manager.ChooseTower(gep::towerdefence::towertypes::TowerType::Fast);
+		}
+
+		if (input_system.is_key_pressed(SDLK_3))
+		{
+			game_manager.ChoosePosition(3);
+			game_manager.ChooseTower(gep::towerdefence::towertypes::TowerType::Range);
+		}
+
+		if (input_system.is_key_pressed(SDLK_ESCAPE))
+		{
+			game_manager.CancelTower();
+		}
+
+		if (input_system.is_key_pressed(SDLK_RETURN))
+		{
+			game_manager.ConfirmTower();
+		}
 
 		SDL_GL_SwapWindow(window_handle);
 	}

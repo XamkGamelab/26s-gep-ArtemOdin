@@ -1,7 +1,7 @@
 #include "ResourceManager.hpp"
 #include <SDL3/SDL_log.h>
 #include <exception>
-#include "../renderer/texture.hpp"
+#include "renderer/texture.hpp"
 #include <glad/gl.h>
 #include <SDL3_image/SDL_image.h>
 

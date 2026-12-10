@@ -17,6 +17,11 @@ namespace gep::towerdefence
 
 	auto TowerManager::Start() noexcept -> void
 	{
+		const char* texturePath = "assets/textures/awesomeface.png";
+
+		towerConfigs[TowerType::Balanced] = { texturePath, 4.0f, 20.0f, 1.0f, true, false, false};
+		towerConfigs[TowerType::Fast] = { texturePath, 2.5f, 5.0f, 0.25f, false, false, true };
+		towerConfigs[TowerType::Range] = { texturePath, 7.5f, 100.0f, 5.0f, false, true, false };
 
 	}
 
@@ -27,25 +32,66 @@ namespace gep::towerdefence
 
 	auto TowerManager::EnemyRemoved(Enemy* enemy) noexcept -> void
 	{
-		for (const auto& tower : spawnedTowers)
+		for (const auto& towerRange : spawnedTowerRanges)
 		{
-			tower->EnemyRemoved(enemy);
+			towerRange->GetTower()->EnemyRemoved(enemy);
 		}
 	}
 
-	auto TowerManager::SpawnTower(glm::vec3 position) noexcept -> void
+	auto TowerManager::SpawnTower(glm::vec3 position, TowerType type) noexcept -> TowerRange*
 	{
+		TowerConfig* config = &towerConfigs[type];
+
+		SDL_Log("Spawning Tower of range %f ", config->range);
+
 		game_object* towerObject = Scene::instance().create_gameobject("Tower", position, glm::quat(1.0f, 0.0f, 0.0f, 0.0f), glm::vec3(1.0f));
 		SpriteRenderer* towerSprite = towerObject->add_component<SpriteRenderer>();
+		renderer::texture* towerTexture = core::ResourceManager::instance().load_texture(config->texturePath);
+		if (towerTexture != nullptr)
+			towerSprite->set_texture(towerTexture);
 		towerSprite->set_color(glm::vec4(0.0f, 1.0f, 0.0f, 1.0f));
-		Tower* towerComponent = towerObject->add_component<Tower>();
+		Tower* towerComponent = towerObject->add_component<Tower>(config);
+
+
 
 		game_object* towerRangeObject = Scene::instance().create_gameobject("TowerRange", position, glm::quat(1.0f, 0.0f, 0.0f, 0.0f), glm::vec3(1.0f));
 		SpriteRenderer* towerRangeSprite = towerRangeObject->add_component<SpriteRenderer>();
-		towerRangeSprite->set_color(glm::vec4(1.0f, 0.0f, 0.0f, 0.3f));
+		if (towerTexture != nullptr)
+			towerRangeSprite->set_texture(towerTexture);
+		towerRangeSprite->set_color(glm::vec4(0.0f, 0.0f, 1.0f, 0.1f));
 		TowerRange* towerRangeComponent = towerRangeObject->add_component<TowerRange>(towerComponent);
 
-		spawnedTowers.push_back(towerComponent);
+		spawnedTowerRanges.push_back(towerRangeComponent);
+
+		return towerRangeComponent;
 	}
 
+	auto TowerManager::RemoveTower(TowerRange* towerRange) noexcept -> void
+	{
+		auto start = spawnedTowerRanges.begin();
+		auto end = spawnedTowerRanges.end();
+		for (auto i = start; i != end; i++)
+		{
+			TowerRange* spawnTower = *i;
+			if (spawnTower == towerRange)
+			{
+				spawnedTowerRanges.erase(i);
+				break;
+			}
+		}
+
+		Scene::instance().remove_gameobject(towerRange->GetTower()->get_game_object());
+		Scene::instance().remove_gameobject(towerRange->get_game_object());
+
+		towerRange->TowerRemoved();
+
+	}
+
+	auto TowerManager::ShowRanges(bool value) noexcept -> void 
+	{
+		for (const auto& towerRange : spawnedTowerRanges)
+		{
+			towerRange->ShowRange(value);
+		}
+	}
 }

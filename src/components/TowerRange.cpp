@@ -19,11 +19,16 @@ namespace gep::core::component
 	auto TowerRange::Start() noexcept -> void
 	{
 		UpdateRange();
+		ShowRange(false);
 	}
 
 	auto TowerRange::Update(float deltaTime) noexcept -> void
 	{
 		owner->get_transform().set_position(tower->get_game_object()->get_transform().get_position());
+
+		if (!activated)
+			return;
+
 
 		std::vector<Enemy*> currentEnemies = gep::towerdefence::EnemyManager::instance().GetCurrentEnemies();
 
@@ -31,27 +36,101 @@ namespace gep::core::component
 
 		for (auto* enemy : currentEnemies) 
 		{
-			float distanceToEnemy = glm::distance(owner->get_transform().get_position(), enemy->get_game_object()->get_transform().get_position());
+			float distanceToEnemy = glm::length(enemy->get_game_object()->get_transform().get_position() - owner->get_transform().get_position());
 			if (distanceToEnemy <= tower->range) 
 			{
+				//SDL_Log("Distance to enemy %f", distanceToEnemy);
 				enemiesInRange.push_back(enemy);
 			}
 		}
 
+		Enemy* chosenTarget = nullptr;
+
 		if (!enemiesInRange.empty())
 		{
-			tower->targetEnemy = enemiesInRange[0]->get_game_object()->get_component<Enemy>();
+			if (tower->targetFirst) 
+			{
+				float minDistance = 999.9f;
+				int maxIndex = 0;
+
+				for (auto* enemy : enemiesInRange)
+				{
+					int index = enemy->get_game_object()->get_component<Enemy>()->GetCheckpoint();
+					float distance = enemy->get_game_object()->get_component<Enemy>()->DistanceToCheckpoint();
+
+					if (index > maxIndex || (index == maxIndex && distance < minDistance))
+					{
+						maxIndex = index;
+						minDistance = distance;
+						chosenTarget = enemy;
+					}
+				}
+
+			}
+			else if (tower->targetLast) 
+			{
+				float maxDistance = 0.0f;
+				int minIndex = 999;
+
+				for (auto* enemy : enemiesInRange)
+				{
+					int index = enemy->get_game_object()->get_component<Enemy>()->GetCheckpoint();
+					float distance = enemy->get_game_object()->get_component<Enemy>()->DistanceToCheckpoint();
+
+					if (index < minIndex || (index == minIndex && distance > maxDistance))
+					{
+						minIndex = index;
+						maxDistance = distance;
+						chosenTarget = enemy;
+					}
+				}
+			}
+			else if (tower->targetStrong) 
+			{
+				float maxHealth = 0.0f;
+
+				for (auto* enemy : enemiesInRange)
+				{
+					float health = enemy->get_game_object()->get_component<Enemy>()->GetHealth();
+
+					if (health > maxHealth)
+					{
+						maxHealth = health;
+						chosenTarget = enemy;
+					}
+				}
+			}
+			else 
+			{
+				chosenTarget = enemiesInRange[0]->get_game_object()->get_component<Enemy>();
+			}
+
+			tower->targetEnemy = chosenTarget;
 		}
 		else
 		{
 			tower->targetEnemy = nullptr;
 		}
 
+
+
 	}
 
 	auto TowerRange::UpdateRange() noexcept -> void
 	{
-		owner->get_transform().set_scale(glm::vec3(tower->range, tower->range, 1.0f));
+
+		owner->get_transform().set_scale(glm::vec3(tower->range * 2, tower->range * 2, 1.0f));
+	}
+
+	auto TowerRange::ShowRange(bool value) noexcept -> void 
+	{
+		SpriteRenderer* sr = owner->get_component<SpriteRenderer>();
+		glm::vec4 color = sr->Color();
+
+		color.a = value ? 0.2f : 0;
+
+		sr->set_color(color);
+
 	}
 
 }
