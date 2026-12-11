@@ -29,13 +29,21 @@ namespace gep::towerdefence
 
 		auto UpdateMoney(float delta) noexcept -> void;
 
-		auto ChooseTower(TowerType towerType) noexcept -> void;
+		auto BeginUpgrade() noexcept -> void;
 
-		auto ConfirmTower() noexcept -> void;
+		auto NumberPressed(int chosenNum) noexcept -> void;
 
-		auto ChoosePosition(int chosenNum) noexcept -> void;
+		auto ConfirmAction() noexcept -> void;
 
-		auto CancelTower() noexcept -> void;
+		auto CancelAction() noexcept -> void;
+
+		auto GameOver() noexcept -> void;
+
+		auto WaveOver() noexcept -> void;
+
+		auto ContinueGame() noexcept -> void;
+
+		bool gameOver = false;
 
 	private:
 		GameManager()
@@ -47,11 +55,24 @@ namespace gep::towerdefence
 
 		auto Start() noexcept -> void;
 
+		auto ChooseTowerToBuild(TowerType towerType) noexcept -> void;
+		auto ChooseUpgradeSlot(int chosenSlot) noexcept -> void;
+		auto FirstAvailableSlot() noexcept -> int;
+		auto FirstOccupiedSlot() noexcept -> int;
+
 		std::vector<glm::vec3> towerPlacements;
+		std::vector<TowerRange*> occupiedPlacements;
+
+		int currentSlot;
+		int currentPrice;
 
 		TowerRange* currentTower = nullptr;
 
-		float money;
+		int money = 1000;
 
+		bool isPlacing = false;
+		bool isUpgrading = false;
+
+		bool waveOver = false;
 	};
 }

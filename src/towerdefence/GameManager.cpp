@@ -1,5 +1,7 @@
 #include "GameManager.hpp"
 #include "TowerManager.hpp"
+#include "EnemyManager.hpp"
+#include <SDL3/SDL_log.h>
 
 namespace gep::towerdefence
 {
@@ -11,6 +13,13 @@ namespace gep::towerdefence
 			glm::vec3(-3.5f,  3.0f, 0.0f),
 			glm::vec3(-1.5f,  3.0f, 0.0f),
 			glm::vec3(-1.5f, -1.0f, 0.0f),
+		};
+
+		occupiedPlacements =
+		{
+			nullptr,
+			nullptr,
+			nullptr,
 		};
 	}
 
@@ -24,47 +33,188 @@ namespace gep::towerdefence
 		money += delta;
 	}
 
-	auto GameManager::ChooseTower(TowerType towerType) noexcept -> void
+	auto GameManager::NumberPressed(int chosenNum) noexcept -> void
 	{
-		if (currentTower != nullptr)
+		chosenNum--;
+
+		if (isUpgrading)
+		{
+			ChooseUpgradeSlot(chosenNum);
+		}
+		else if(!isPlacing)
+		{
+			auto type = static_cast<TowerType>(chosenNum);
+			ChooseTowerToBuild(type);
+			isPlacing = true;
+		}
+		else if (isPlacing) 
+		{
+			glm::vec3 placingPos = glm::vec3{ -1.0f };
+
+			if (!occupiedPlacements[chosenNum])
+			{
+				placingPos = towerPlacements[chosenNum];
+				currentSlot = chosenNum;
+
+			}
+			else
+				return;
+			
+			currentTower->get_game_object()->get_transform().set_position(placingPos);
+			currentTower->GetTower()->get_game_object()->get_transform().set_position(placingPos);
+		}
+	}
+
+
+	auto GameManager::ChooseTowerToBuild(TowerType towerType) noexcept -> void
+	{
+
+		currentPrice = TowerManager::instance().GetTowerPrice(towerType);
+
+		if (currentTower != nullptr || money < currentPrice)
 			return;
 
-		glm::vec3 initialPos = towerPlacements[0];
-		currentTower = TowerManager::instance().SpawnTower(initialPos, towerType);
+		int freeSlot = FirstAvailableSlot();
+
+		if (freeSlot == -1)
+			return;
+
+		currentSlot = freeSlot;
+
+		glm::vec3 placingPos = towerPlacements[freeSlot];
+
+		currentTower = TowerManager::instance().SpawnTower(placingPos, towerType);
 		TowerManager::instance().ShowRanges(true);
 	}
 
-	auto GameManager::ChoosePosition(int chosenNum) noexcept -> void
+	auto GameManager::ChooseUpgradeSlot(int chosenSlot) noexcept -> void
 	{
-		if (currentTower == nullptr)
+
+		if (occupiedPlacements[chosenSlot] == nullptr)
 			return;
 
-		glm::vec3 chosenPos = towerPlacements[chosenNum - 1];
+		if (currentTower != nullptr)
+			currentTower->ShowRange(false);
 
-		currentTower->get_game_object()->get_transform().set_position(chosenPos);
-		currentTower->GetTower()->get_game_object()->get_transform().set_position(chosenPos);
+
+		currentTower = occupiedPlacements[chosenSlot];
+
+		currentTower->ShowRange(true);
 	}
 
-	auto GameManager::ConfirmTower() noexcept -> void
+	auto GameManager::ConfirmAction() noexcept -> void
 	{
 		if (currentTower == nullptr)
 			return;
 
-		currentTower->ActivateRange();
+		if (isPlacing) 
+		{
+			money -= currentPrice;
+			currentTower->ActivateRange();
+			occupiedPlacements[currentSlot] = currentTower;
+			TowerManager::instance().ShowRanges(false);
+			currentTower = nullptr;
+			isPlacing = false;
+			isUpgrading = false;
+		}
+		else 
+		{
+			int upgradePrice = currentTower->GetTower()->GetUpgradePrice();
+
+			if (money > upgradePrice && currentTower->UpgradeTower())
+				money -= upgradePrice;
+			
+		}
+
+		SDL_Log("Money left %i ", money);
+	
+
+	}
+
+	auto GameManager::BeginUpgrade() noexcept -> void
+	{
+		if (!isPlacing)
+			isUpgrading = true;
+		else
+			return;
+
+		int occupiedSlot = FirstOccupiedSlot();
+
+		if (occupiedSlot == -1)
+			return;
+
+		currentSlot = occupiedSlot;
+
+		ChooseUpgradeSlot(currentSlot);
+	}
+
+	auto GameManager::CancelAction() noexcept -> void
+	{
+		if (currentTower == nullptr)
+			return;
+
+		if(isPlacing)
+		  TowerManager::instance().RemoveTower(currentTower);
+
 		TowerManager::instance().ShowRanges(false);
 
 		currentTower = nullptr;
 
+		isPlacing = false;
+		isUpgrading = false;
+
 	}
 
-	auto GameManager::CancelTower() noexcept -> void
+	auto GameManager::FirstAvailableSlot() noexcept -> int 
 	{
-		if (currentTower == nullptr)
-			return;
-
-		TowerManager::instance().RemoveTower(currentTower);
-
-		currentTower = nullptr;
-
+		for (int i = 0; i < towerPlacements.size(); i++)
+		{
+			if (!occupiedPlacements[i])
+			{
+				return i;
+			}
+			else if (i == towerPlacements.size() - 1)
+				return -1;
+		}
 	}
+
+	auto GameManager::FirstOccupiedSlot() noexcept -> int
+	{
+		for (int i = 0; i < towerPlacements.size(); i++)
+		{
+			if (occupiedPlacements[i])
+			{
+				return i;
+			}
+			else if (i == towerPlacements.size() - 1)
+				return -1;
+		}
+	}
+	auto GameManager::GameOver() noexcept -> void
+	{
+		SDL_Log("Game Over, Press Space to Continue");
+		gameOver = true;
+	}
+
+	auto GameManager::WaveOver() noexcept -> void
+	{
+		SDL_Log("Wave Over, Press Space to Continue");
+		waveOver = true;
+	}
+
+	auto GameManager::ContinueGame() noexcept -> void
+	{
+		if(waveOver)
+		{
+			SDL_Log("Continue Wave");
+			EnemyManager::instance().StartNextWave();
+			waveOver = false;
+		}
+
+		if(gameOver)
+		{
+			SDL_Log("Continue Game");
+		}
+	}
+
 }

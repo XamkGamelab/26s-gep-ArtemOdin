@@ -27,11 +27,15 @@ namespace gep::towerdefence
 		
 		auto GetCurrentEnemies() const noexcept -> const std::vector<Enemy*>& { return spawnedEnemies; }
 
+		auto StartNextWave() noexcept -> void;
+
 		auto EnemyRemoved(Enemy* enemy) noexcept -> void;
 
 		std::vector<glm::vec3> pathCheckpoints;
 
 		glm::vec3 spawnPoint;
+
+		bool waveDone = false;
 
 	private:
 		EnemyManager() 
@@ -60,8 +64,6 @@ namespace gep::towerdefence
 
 		float spawnInterval = 1.0f;
 		float spawnTimer = 0.0f;
-
-		bool waveDone = false;
 
 		auto Start() noexcept -> void;
 

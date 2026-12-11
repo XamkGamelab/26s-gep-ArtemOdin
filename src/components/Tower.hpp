@@ -26,16 +26,31 @@ namespace gep::core::component
 			{
 				targetEnemy = nullptr;
 			}
+		
 		}
+
+		auto GetUpgradePrice() const noexcept -> int 
+		{
+			return upgradePrice;
+		}
+
+		auto UpgradeTower() noexcept -> bool;
+
 		float range = 8.0f;
 		float damage = 20.0f;
 		float fireRate = 1.0f;
+
+		int upgradePrice = 100;
 
 		bool targetFirst = true;
 		bool targetLast = false;
 		bool targetStrong = false;
 
 		Enemy* targetEnemy = nullptr;
+
+		float levelMultiplier = 1.1f;
+		int towerLevel = 1;
+		int maxTowerLevel = 5;
 
 	private:
 

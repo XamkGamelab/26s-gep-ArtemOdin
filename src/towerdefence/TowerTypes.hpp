@@ -16,6 +16,9 @@ namespace gep::towerdefence::towertypes
 		float damage = 20.0f;
 		float fireRate = 1.0f;
 
+		int buildPrice = 100;
+		int upgradePrice = 100;
+
 		bool targetFirst = true;
 		bool targetLast = false;
 		bool targetStrong = false;

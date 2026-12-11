@@ -27,6 +27,8 @@ namespace gep::core::component
 		damage = config->damage;
 		fireRate = config->fireRate;
 
+		upgradePrice = config->upgradePrice;
+
 		targetFirst = config->targetFirst;
 		targetLast = config->targetLast;
 		targetStrong = config->targetStrong;
@@ -39,7 +41,7 @@ namespace gep::core::component
 
 		if (fireEffectObject != nullptr && fireEffectTimer >= fireEffectDuration)
 		{
-			SDL_Log("Effect removed");
+			//SDL_Log("Effect removed");
 			Scene::instance().remove_gameobject(fireEffectObject);
 			fireEffectObject = nullptr;
 		}
@@ -78,4 +80,19 @@ namespace gep::core::component
 		fireEffectObject->get_transform().LookAt(targetEnemy->get_game_object()->get_transform().get_position());
 	}
 
+	auto Tower::UpgradeTower() noexcept -> bool
+	{
+		if (towerLevel == maxTowerLevel)
+			return false;
+
+		range *= levelMultiplier;
+		damage *= levelMultiplier;
+		fireRate /= levelMultiplier;
+
+		upgradePrice = static_cast<int>(upgradePrice * levelMultiplier);
+
+		towerLevel++;
+
+		return true;
+	}
 }

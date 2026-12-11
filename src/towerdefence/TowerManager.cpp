@@ -19,9 +19,9 @@ namespace gep::towerdefence
 	{
 		const char* texturePath = "assets/textures/awesomeface.png";
 
-		towerConfigs[TowerType::Balanced] = { texturePath, 4.0f, 20.0f, 1.0f, true, false, false};
-		towerConfigs[TowerType::Fast] = { texturePath, 2.5f, 5.0f, 0.25f, false, false, true };
-		towerConfigs[TowerType::Range] = { texturePath, 7.5f, 100.0f, 5.0f, false, true, false };
+		towerConfigs[TowerType::Balanced] = { texturePath, 3.0f, 20.0f, 1.0f, 100, 100, true, false, false};
+		towerConfigs[TowerType::Fast] = { texturePath, 2.0f, 5.0f, 0.25f, 150, 150, false, false, true };
+		towerConfigs[TowerType::Range] = { texturePath, 5.0f, 100.0f, 5.0f, 150, 200, false, true, false };
 
 	}
 
@@ -42,7 +42,7 @@ namespace gep::towerdefence
 	{
 		TowerConfig* config = &towerConfigs[type];
 
-		SDL_Log("Spawning Tower of range %f ", config->range);
+		//SDL_Log("Spawning Tower of range %f ", config->range);
 
 		game_object* towerObject = Scene::instance().create_gameobject("Tower", position, glm::quat(1.0f, 0.0f, 0.0f, 0.0f), glm::vec3(1.0f));
 		SpriteRenderer* towerSprite = towerObject->add_component<SpriteRenderer>();

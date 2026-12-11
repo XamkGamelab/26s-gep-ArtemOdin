@@ -26,6 +26,11 @@ namespace gep::core::component
 		{
 			return tower;
 		}
+
+		auto GetUpgradePrice() const noexcept -> int
+		{
+			return tower->upgradePrice;
+		}
 		
 		auto ShowRange(bool value) noexcept -> void;
 
@@ -38,6 +43,8 @@ namespace gep::core::component
 		{
 			tower = nullptr;
 		}
+
+		auto UpgradeTower() noexcept -> bool;
 
 	private:
 

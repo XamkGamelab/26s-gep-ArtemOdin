@@ -15,17 +15,17 @@ namespace gep::core::component
 
 	auto Enemy::Start() noexcept -> void
 	{
-		currentCheckpoint = gep::towerdefence::EnemyManager::instance().pathCheckpoints[currentCheckpointIndex];
+		currentCheckpoint = towerdefence::EnemyManager::instance().pathCheckpoints[currentCheckpointIndex];
 		health = config.health;
 		moveSpeed = config.speed;
 		reward = config.reward;
-		renderer::texture* enemyTexture = core::ResourceManager::instance().load_texture(config.texturePath);
+		renderer::texture* enemyTexture = ResourceManager::instance().load_texture(config.texturePath);
 
 		if(enemyTexture != nullptr)
-		 owner->get_component<gep::core::component::SpriteRenderer>()->set_texture(enemyTexture);
+		 owner->get_component<SpriteRenderer>()->set_texture(enemyTexture);
 
-		owner->get_component<gep::core::component::SpriteRenderer>()->set_color(config.color);
-		owner->get_component<core::component::SpriteRenderer>()->set_size(glm::vec2{ 1.0f, 1.0f });
+		owner->get_component<SpriteRenderer>()->set_color(config.color);
+		owner->get_component<SpriteRenderer>()->set_size(glm::vec2{ 1.0f, 1.0f });
 	}
 
 	Enemy::~Enemy()
@@ -45,13 +45,16 @@ namespace gep::core::component
 		else
 		{
 			currentCheckpointIndex++;
-			if (currentCheckpointIndex >= gep::towerdefence::EnemyManager::instance().pathCheckpoints.size())
+			if (currentCheckpointIndex >= towerdefence::EnemyManager::instance().pathCheckpoints.size())
 			{
-				SDL_Log("GAME OVER");
+				if(!towerdefence::GameManager::instance().gameOver)
+				    towerdefence::GameManager::instance().GameOver();
+
+				//SDL_Log("GAME OVER");
 			}
 			else 
 			{
-				currentCheckpoint = gep::towerdefence::EnemyManager::instance().pathCheckpoints[currentCheckpointIndex];
+				currentCheckpoint = towerdefence::EnemyManager::instance().pathCheckpoints[currentCheckpointIndex];
 			}
 
 		}
@@ -59,13 +62,13 @@ namespace gep::core::component
 
 	auto Enemy::TakeDamage(float damage) noexcept -> void
 	{
-		SDL_Log("Enemy damaged");
+		//SDL_Log("Enemy damaged");
 		health -= damage;
 		if (health <= 0.0f)
 		{
-			gep::towerdefence::GameManager::instance().UpdateMoney(reward);
-			gep::towerdefence::EnemyManager::instance().EnemyRemoved(this);
-			SDL_Log("Enemy removed");
+			towerdefence::GameManager::instance().UpdateMoney(reward);
+			towerdefence::EnemyManager::instance().EnemyRemoved(this);
+			//DL_Log("Enemy removed");
 		}
 	}
 

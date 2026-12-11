@@ -14,6 +14,6 @@ namespace gep::towerdefence::enemytypes
 		float health;
 		float speed;
 		glm::vec4 color;
-		float reward;
+		int reward;
 	};
 }

@@ -35,6 +35,18 @@ namespace gep::towerdefence
 
 		auto ShowRanges(bool value) noexcept -> void;
 
+		auto GetTowerRanges() const noexcept -> std::vector<TowerRange*> 
+		{
+			return spawnedTowerRanges;
+		}
+
+		auto GetTowerPrice(TowerType type)  noexcept -> int 
+		{
+			TowerConfig* config = &towerConfigs[type];
+
+			return config->buildPrice;
+		}
+
 	private:
 		TowerManager()
 		{

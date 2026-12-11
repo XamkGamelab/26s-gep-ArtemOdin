@@ -116,6 +116,15 @@ namespace gep::core::component
 
 	}
 
+	auto TowerRange::UpgradeTower() noexcept -> bool 
+	{
+		bool upgraded = tower->UpgradeTower();
+
+		UpdateRange();
+
+		return upgraded;
+	}
+
 	auto TowerRange::UpdateRange() noexcept -> void
 	{
 

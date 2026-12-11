@@ -3,6 +3,7 @@
 #include "core/Scene.hpp"
 #include "core/game_object.hpp"
 #include "TowerManager.hpp"
+#include "GameManager.hpp"
 #include <random>
 
 namespace gep::towerdefence
@@ -25,9 +26,9 @@ namespace gep::towerdefence
 
 		spawnPoint = pathCheckpoints[0];
 		const char* texturePath = "assets/textures/awesomeface.png";
-		enemyConfigs[EnemyType::Normal] = { texturePath, 100.0f, 1.0f, glm::vec4(0.0f, 1.0f, 0.0f, 1.0f), 10.0f };
-		enemyConfigs[EnemyType::Fast] = { texturePath, 50.0f, 2.0f, glm::vec4(0.0f, 0.0f, 1.0f, 1.0f), 15.0f };
-		enemyConfigs[EnemyType::Tank] = { texturePath, 200.0f, 0.5f, glm::vec4(1.0f, 0.0f, 0.0f, 1.0f), 20.0f };
+		enemyConfigs[EnemyType::Normal] = { texturePath, 100.0f, 0.5f, glm::vec4(0.0f, 1.0f, 0.0f, 1.0f), 50 };
+		enemyConfigs[EnemyType::Fast] = { texturePath, 50.0f, 1.0f, glm::vec4(0.0f, 0.0f, 1.0f, 1.0f), 100 };
+		enemyConfigs[EnemyType::Tank] = { texturePath, 200.0f, 0.3f, glm::vec4(1.0f, 0.0f, 0.0f, 1.0f), 150 };
 
 		SetWave();
 
@@ -62,6 +63,9 @@ namespace gep::towerdefence
 
 	auto EnemyManager::Update(float deltaTime) noexcept -> void
 	{
+		if (waveDone)
+			return;
+
 		spawnTimer += deltaTime;
 
 		if (spawnTimer >= spawnInterval && leftToSpawn > 0)
@@ -84,19 +88,13 @@ namespace gep::towerdefence
 			spawnedEnemies.push_back(enemy->get_component<gep::core::component::Enemy>());
 
 		}
-
-		if (enemiesLeft <= 0 && wave < 5) 
-		{
-			wave++;
-			waveDone = false;
-			enemyCount += static_cast<int>(enemyCount * enemyCountRate);
-			SetWave();
-		}
 	}
 
 	auto EnemyManager::EnemyRemoved(Enemy* enemy) noexcept -> void
 	{
 		enemiesLeft--;
+
+		GameManager::instance().UpdateMoney(enemy->GetReward());
 
 		auto& towerManager = TowerManager::instance();
 		towerManager.EnemyRemoved(enemy);
@@ -116,6 +114,29 @@ namespace gep::towerdefence
 
 		auto& scene = gep::core::Scene::instance();
 		scene.remove_gameobject(enemy->get_game_object());
+
+		if (enemiesLeft <= 0 && !GameManager::instance().gameOver)
+		{
+			waveDone = true;
+			GameManager::instance().WaveOver();
+		}
+	}
+
+	auto EnemyManager::StartNextWave() noexcept -> void
+	{
+	   
+		if (wave < 5)
+		{
+			waveDone = false;
+			wave++;
+			enemyCount += static_cast<int>(enemyCount * enemyCountRate);
+			SetWave();
+		}
+		else 
+		{
+			GameManager::instance().GameOver();
+		}
+
 	}
 
 }

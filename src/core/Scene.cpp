@@ -6,7 +6,7 @@ namespace gep::core
 	{
 		const size_t count = gameobjects.size();
 
-		for (size_t i = 0; i < count; ++i)
+		for (size_t i = 0; i < count; i++)
 		{
 			game_object* gameObject = gameobjects[i].get();
 

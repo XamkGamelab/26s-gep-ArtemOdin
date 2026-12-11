@@ -141,33 +141,26 @@ auto gep::game::run() -> void
 		scene.Draw(time_system.GetDeltaTime());
 
 
-		if (input_system.is_key_pressed(SDLK_1)) 
-		{
-			game_manager.ChoosePosition(1);
-			game_manager.ChooseTower(gep::towerdefence::towertypes::TowerType::Balanced);
-		}
+		if (input_system.is_key_down(SDLK_1)) 
+			game_manager.NumberPressed(1);
 
-		if (input_system.is_key_pressed(SDLK_2))
-		{
-			game_manager.ChoosePosition(2);
-			game_manager.ChooseTower(gep::towerdefence::towertypes::TowerType::Fast);
-		}
+		if (input_system.is_key_down(SDLK_2))
+			game_manager.NumberPressed(2);
 
-		if (input_system.is_key_pressed(SDLK_3))
-		{
-			game_manager.ChoosePosition(3);
-			game_manager.ChooseTower(gep::towerdefence::towertypes::TowerType::Range);
-		}
+		if (input_system.is_key_down(SDLK_3))
+			game_manager.NumberPressed(3);
 
-		if (input_system.is_key_pressed(SDLK_ESCAPE))
-		{
-			game_manager.CancelTower();
-		}
+		if (input_system.is_key_down(SDLK_U))
+			game_manager.BeginUpgrade();
 
-		if (input_system.is_key_pressed(SDLK_RETURN))
-		{
-			game_manager.ConfirmTower();
-		}
+		if (input_system.is_key_down(SDLK_ESCAPE))
+			game_manager.CancelAction();
+
+		if (input_system.is_key_down(SDLK_RETURN))
+			game_manager.ConfirmAction();
+
+		if (input_system.is_key_down(SDLK_SPACE))
+			game_manager.ContinueGame();
 
 		SDL_GL_SwapWindow(window_handle);
 	}
