@@ -21,6 +21,8 @@ namespace gep::towerdefence
 			nullptr,
 			nullptr,
 		};
+
+		GameOver();
 	}
 
 	auto GameManager::Update(float deltaTime) noexcept -> void
@@ -30,11 +32,23 @@ namespace gep::towerdefence
 
 	auto GameManager::UpdateMoney(float delta) noexcept -> void 
 	{
-		money += delta;
+		money += static_cast<int>(delta);
+	}
+
+	auto GameManager::UpdateHealth(float delta) noexcept -> void
+	{
+		health += static_cast<int>(delta);
+		SDL_Log("Health left %i", health);
+		if (health <= 0)
+			GameOver();
 	}
 
 	auto GameManager::NumberPressed(int chosenNum) noexcept -> void
 	{
+		if (gameOver)
+			return;
+
+
 		chosenNum--;
 
 		if (isUpgrading)
@@ -169,7 +183,7 @@ namespace gep::towerdefence
 	{
 		for (int i = 0; i < towerPlacements.size(); i++)
 		{
-			if (!occupiedPlacements[i])
+			if (occupiedPlacements[i] == nullptr)
 			{
 				return i;
 			}
@@ -182,7 +196,7 @@ namespace gep::towerdefence
 	{
 		for (int i = 0; i < towerPlacements.size(); i++)
 		{
-			if (occupiedPlacements[i])
+			if (occupiedPlacements[i] != nullptr)
 			{
 				return i;
 			}
@@ -194,6 +208,24 @@ namespace gep::towerdefence
 	{
 		SDL_Log("Game Over, Press Space to Continue");
 		gameOver = true;
+		CancelAction();
+		
+		for (int i = 0; i < towerPlacements.size(); i++)
+		{
+			if (occupiedPlacements[i] != nullptr)
+			{
+				occupiedPlacements[i]->GameOver();
+			}
+		}
+
+		EnemyManager::instance().GameOver();
+
+		occupiedPlacements =
+		{
+			nullptr,
+			nullptr,
+			nullptr,
+		};
 	}
 
 	auto GameManager::WaveOver() noexcept -> void
@@ -213,7 +245,13 @@ namespace gep::towerdefence
 
 		if(gameOver)
 		{
-			SDL_Log("Continue Game");
+			SDL_Log("Restarting Game");
+			gameOver = false;
+			EnemyManager::instance().StartNewGame();
+			TowerManager::instance().StartNewGame();
+
+			money = 1000;
+			health = 100;
 		}
 	}
 

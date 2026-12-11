@@ -33,6 +33,8 @@ namespace gep::towerdefence
 
 		auto RemoveTower(TowerRange* towerRange) noexcept -> void;
 
+		auto StartNewGame() noexcept -> void;
+
 		auto ShowRanges(bool value) noexcept -> void;
 
 		auto GetTowerRanges() const noexcept -> std::vector<TowerRange*> 

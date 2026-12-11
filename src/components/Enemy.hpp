@@ -28,6 +28,7 @@ namespace gep::core::component
 		{
 			return distance(owner->get_transform().get_position(), currentCheckpoint);
 		}
+		auto GameOver() noexcept -> void;
 
 	private:
 
@@ -37,9 +38,11 @@ namespace gep::core::component
 		float health = 1.0f;
 		float moveSpeed = 1.0f;
 		int reward;
+		int damage = 50;
 		EnemyConfig config;
 
 		int currentCheckpointIndex = 0;
+		bool gameOver = false;
 	};
 
 

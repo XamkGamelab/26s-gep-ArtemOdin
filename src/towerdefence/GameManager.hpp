@@ -1,13 +1,16 @@
 #pragma once
 #include <vector>
 #include <glm/glm.hpp>
-#include "components/TowerRange.hpp"
 #include "TowerTypes.hpp"
+
+namespace gep::core::component
+{
+	class TowerRange;
+}
 
 namespace gep::towerdefence
 {
-
-	using TowerRange = core::component::TowerRange;
+	using TowerRange = gep::core::component::TowerRange;
 	using TowerType = towertypes::TowerType;
 
 	class [[nodiscard]] GameManager
@@ -28,6 +31,8 @@ namespace gep::towerdefence
 		auto Update(float deltaTime) noexcept -> void;
 
 		auto UpdateMoney(float delta) noexcept -> void;
+
+		auto UpdateHealth(float delta) noexcept -> void;
 
 		auto BeginUpgrade() noexcept -> void;
 
@@ -69,6 +74,7 @@ namespace gep::towerdefence
 		TowerRange* currentTower = nullptr;
 
 		int money = 1000;
+		int health = 100;
 
 		bool isPlacing = false;
 		bool isUpgrading = false;

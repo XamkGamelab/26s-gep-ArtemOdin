@@ -29,7 +29,13 @@ namespace gep::towerdefence
 
 		auto StartNextWave() noexcept -> void;
 
-		auto EnemyRemoved(Enemy* enemy) noexcept -> void;
+		auto StartNewGame() noexcept -> void;
+
+		auto EnemyDefeated(Enemy* enemy) noexcept -> void;
+
+		auto DeleteEnemy(Enemy* enemy) noexcept -> void;
+
+		auto GameOver() noexcept -> void;
 
 		std::vector<glm::vec3> pathCheckpoints;
 
@@ -45,7 +51,7 @@ namespace gep::towerdefence
 
 		~EnemyManager() = default;
 
-		int wave = 1;
+		int wave = 0;
 		int enemyCount = 6;
 		float enemyCountRate = 0.1f;
 		float spawnDelayMin = 1.0f;

@@ -13,6 +13,7 @@ namespace gep::core::component
 		Start();
 	}
 
+
 	auto Enemy::Start() noexcept -> void
 	{
 		currentCheckpoint = towerdefence::EnemyManager::instance().pathCheckpoints[currentCheckpointIndex];
@@ -35,6 +36,8 @@ namespace gep::core::component
 
 	auto Enemy::Update(float deltaTime) noexcept -> void
 	{
+		if (gameOver)
+			return;
 
 		if (distance(owner->get_transform().get_position(), currentCheckpoint) > 0.1f)
 		{
@@ -48,7 +51,10 @@ namespace gep::core::component
 			if (currentCheckpointIndex >= towerdefence::EnemyManager::instance().pathCheckpoints.size())
 			{
 				if(!towerdefence::GameManager::instance().gameOver)
-				    towerdefence::GameManager::instance().GameOver();
+				{
+					towerdefence::GameManager::instance().UpdateHealth(-damage);
+					towerdefence::EnemyManager::instance().DeleteEnemy(this);
+				}
 
 				//SDL_Log("GAME OVER");
 			}
@@ -67,9 +73,12 @@ namespace gep::core::component
 		if (health <= 0.0f)
 		{
 			towerdefence::GameManager::instance().UpdateMoney(reward);
-			towerdefence::EnemyManager::instance().EnemyRemoved(this);
+			towerdefence::EnemyManager::instance().EnemyDefeated(this);
 			//DL_Log("Enemy removed");
 		}
 	}
-
+	auto Enemy::GameOver() noexcept -> void
+	{
+		gameOver = true;
+	}
 }

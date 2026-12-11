@@ -5,6 +5,7 @@
 #include "core/game_object.hpp"
 #include "components/TowerRange.hpp"
 #include "components/Tower.hpp"
+#include <SDL3/SDL_log.h>
 
 namespace gep::towerdefence
 {
@@ -68,6 +69,8 @@ namespace gep::towerdefence
 
 	auto TowerManager::RemoveTower(TowerRange* towerRange) noexcept -> void
 	{
+		SDL_Log("REMOVING TOWER");
+
 		auto start = spawnedTowerRanges.begin();
 		auto end = spawnedTowerRanges.end();
 		for (auto i = start; i != end; i++)
@@ -93,5 +96,18 @@ namespace gep::towerdefence
 		{
 			towerRange->ShowRange(value);
 		}
+	}
+
+	auto TowerManager::StartNewGame() noexcept -> void
+	{
+		if (spawnedTowerRanges.size() > 0)
+		{
+			for (auto& tower : spawnedTowerRanges)
+			{
+				RemoveTower(tower);
+			}
+			spawnedTowerRanges.clear();
+		}
+	
 	}
 }

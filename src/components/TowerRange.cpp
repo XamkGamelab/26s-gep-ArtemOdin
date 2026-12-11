@@ -18,13 +18,13 @@ namespace gep::core::component
 
 	auto TowerRange::Start() noexcept -> void
 	{
+		owner->get_transform().set_position(tower->get_game_object()->get_transform().get_position());
 		UpdateRange();
 		ShowRange(false);
 	}
 
 	auto TowerRange::Update(float deltaTime) noexcept -> void
 	{
-		owner->get_transform().set_position(tower->get_game_object()->get_transform().get_position());
 
 		if (!activated)
 			return;
@@ -140,6 +140,10 @@ namespace gep::core::component
 
 		sr->set_color(color);
 
+	}
+	auto TowerRange::GameOver() noexcept -> void
+	{
+		activated = false;
 	}
 
 }

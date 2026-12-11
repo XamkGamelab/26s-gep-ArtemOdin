@@ -5,6 +5,7 @@
 #include "TowerManager.hpp"
 #include "GameManager.hpp"
 #include <random>
+#include <SDL3/SDL_log.h>
 
 namespace gep::towerdefence
 {
@@ -29,8 +30,6 @@ namespace gep::towerdefence
 		enemyConfigs[EnemyType::Normal] = { texturePath, 100.0f, 0.5f, glm::vec4(0.0f, 1.0f, 0.0f, 1.0f), 50 };
 		enemyConfigs[EnemyType::Fast] = { texturePath, 50.0f, 1.0f, glm::vec4(0.0f, 0.0f, 1.0f, 1.0f), 100 };
 		enemyConfigs[EnemyType::Tank] = { texturePath, 200.0f, 0.3f, glm::vec4(1.0f, 0.0f, 0.0f, 1.0f), 150 };
-
-		SetWave();
 
 	}
 
@@ -90,8 +89,11 @@ namespace gep::towerdefence
 		}
 	}
 
-	auto EnemyManager::EnemyRemoved(Enemy* enemy) noexcept -> void
+	auto EnemyManager::EnemyDefeated(Enemy* enemy) noexcept -> void
 	{
+		if (GameManager::instance().gameOver)
+			return;
+
 		enemiesLeft--;
 
 		GameManager::instance().UpdateMoney(enemy->GetReward());
@@ -122,21 +124,74 @@ namespace gep::towerdefence
 		}
 	}
 
+	auto EnemyManager::DeleteEnemy(Enemy* enemy) noexcept -> void
+	{
+		SDL_Log("REMOVING ENEMY");
+
+		enemiesLeft--;
+
+		auto& towerManager = TowerManager::instance();
+		towerManager.EnemyRemoved(enemy);
+
+
+		auto start = spawnedEnemies.begin();
+		auto end = spawnedEnemies.end();
+		for (auto i = start; i != end; i++)
+		{
+			Enemy* spawnedEnemy = *i;
+			if (spawnedEnemy == enemy)
+			{
+				spawnedEnemies.erase(i);
+				break;
+			}
+		}
+
+		auto& scene = gep::core::Scene::instance();
+		scene.remove_gameobject(enemy->get_game_object());
+	}
+
 	auto EnemyManager::StartNextWave() noexcept -> void
 	{
 	   
 		if (wave < 5)
 		{
-			waveDone = false;
 			wave++;
-			enemyCount += static_cast<int>(enemyCount * enemyCountRate);
 			SetWave();
+			waveDone = false;
+			enemyCount += static_cast<int>(enemyCount * enemyCountRate);
 		}
 		else 
 		{
 			GameManager::instance().GameOver();
 		}
 
+	}
+	auto EnemyManager::StartNewGame() noexcept -> void
+	{
+		if(spawnedEnemies.size() > 0)
+		{
+			for (auto& enemy : spawnedEnemies)
+			{
+				DeleteEnemy(enemy);
+			}
+			enemiesLeft = 0;
+			spawnedEnemies.clear();
+		}
+
+
+		wave = 0;
+		StartNextWave();
+
+	}
+
+	auto EnemyManager::GameOver() noexcept -> void
+	{
+	    for(auto& enemy : spawnedEnemies)
+		{
+			enemy->GameOver();
+		}
+
+		waveDone = true;
 	}
 
 }

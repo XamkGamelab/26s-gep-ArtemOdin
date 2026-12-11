@@ -46,6 +46,8 @@ namespace gep::core::component
 
 		auto UpgradeTower() noexcept -> bool;
 
+		auto GameOver() noexcept -> void;
+
 	private:
 
 		auto Start() noexcept -> void;

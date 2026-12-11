@@ -10,7 +10,8 @@ namespace gep::core::component
 
 	class [[nodiscard]] Tower : public IComponent
 	{
-		using TowerConfig = gep::towerdefence::towertypes::TowerConfig;
+		using TowerConfig = towerdefence::towertypes::TowerConfig;
+		using Enemy = gep::core::component::Enemy;
 
 	public:
 		Tower(game_object* gameobject, TowerConfig* towerConfig);

@@ -48,7 +48,7 @@ auto gep::game::init() noexcept -> bool
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 6);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
 
-	window_handle = SDL_CreateWindow("Gep", 1920, 1080, SDL_WINDOW_RESIZABLE | SDL_WINDOW_OPENGL);
+	window_handle = SDL_CreateWindow("Gep", 1280, 720, SDL_WINDOW_RESIZABLE | SDL_WINDOW_OPENGL);
 	if (window_handle == nullptr)
 	{
 		SDL_LogError(SDL_LOG_CATEGORY_VIDEO,
