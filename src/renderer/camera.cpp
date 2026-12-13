@@ -12,6 +12,13 @@ namespace gep::renderer
 
 	}
 
+	auto camera::set_size(float width, float height, float size) noexcept -> void
+	{
+		camera_width = width;
+		camera_height = height;
+		camera_size = size;
+	}
+
 	camera::~camera()
 	{
 

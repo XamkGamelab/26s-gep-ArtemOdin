@@ -4,6 +4,7 @@
 #include "Enemy.hpp"
 #include "towerdefence/TowerTypes.hpp"
 #include <vector>
+#include "core/UIElement.hpp"
 
 namespace gep::core::component
 {
@@ -12,6 +13,7 @@ namespace gep::core::component
 	{
 		using TowerConfig = towerdefence::towertypes::TowerConfig;
 		using Enemy = gep::core::component::Enemy;
+		using UIElement = core::UIElement;
 
 	public:
 		Tower(game_object* gameobject, TowerConfig* towerConfig);
@@ -35,6 +37,8 @@ namespace gep::core::component
 			return upgradePrice;
 		}
 
+		auto SetUpgradeElement() noexcept -> void;
+
 		auto UpgradeTower() noexcept -> bool;
 
 		float range = 8.0f;
@@ -42,6 +46,7 @@ namespace gep::core::component
 		float fireRate = 1.0f;
 
 		int upgradePrice = 100;
+		UIElement* upgradeElement = nullptr;
 
 		bool targetFirst = true;
 		bool targetLast = false;
@@ -64,8 +69,6 @@ namespace gep::core::component
 		float fireEffectTimer = 0.0f;
 		game_object* fireEffectObject = nullptr;
 		TowerConfig* config;
-
-
 	};
 
 

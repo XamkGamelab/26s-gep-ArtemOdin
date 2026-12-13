@@ -2,6 +2,7 @@
 #include <vector>
 #include <glm/glm.hpp>
 #include "TowerTypes.hpp"
+#include "core/UIElement.hpp"
 
 namespace gep::core::component
 {
@@ -12,6 +13,7 @@ namespace gep::towerdefence
 {
 	using TowerRange = gep::core::component::TowerRange;
 	using TowerType = towertypes::TowerType;
+	using UIElement = core::UIElement;
 
 	class [[nodiscard]] GameManager
 	{
@@ -42,7 +44,7 @@ namespace gep::towerdefence
 
 		auto CancelAction() noexcept -> void;
 
-		auto GameOver() noexcept -> void;
+		auto GameOver(const char* text) noexcept -> void;
 
 		auto WaveOver() noexcept -> void;
 
@@ -67,18 +69,20 @@ namespace gep::towerdefence
 
 		std::vector<glm::vec3> towerPlacements;
 		std::vector<TowerRange*> occupiedPlacements;
+		std::vector<UIElement*> placementElements;
 
 		int currentSlot;
 		int currentPrice;
 
 		TowerRange* currentTower = nullptr;
 
-		int money = 1000;
-		int health = 100;
+		int money = 300;
+		int health = 200;
 
 		bool isPlacing = false;
 		bool isUpgrading = false;
 
 		bool waveOver = false;
+
 	};
 }

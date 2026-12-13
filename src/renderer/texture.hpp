@@ -11,6 +11,7 @@ namespace gep::renderer
 		texture() = default;
 		~texture();
 		texture(const char* t_path);
+		texture(SDL_Surface* surface);
 
 		auto get_id() const noexcept -> uint32_t { return id; }
 		auto bind(uint16_t unit) const noexcept -> void;
@@ -27,6 +28,7 @@ namespace gep::renderer
 		uint32_t width { 0 };
 		uint32_t height { 0 };
 
+		auto init(SDL_Surface* surface, bool isText) noexcept -> void;
 		auto clear() -> void;
 
 	};

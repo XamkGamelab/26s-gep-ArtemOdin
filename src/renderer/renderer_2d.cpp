@@ -29,11 +29,8 @@ namespace gep::renderer
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	}
 
-	auto renderer_2d::draw_quad(const renderer::camera* view_camera, const texture* texture, const core::transform& transform, const glm::vec4& color,
-		const glm::vec2& size) const -> void
+	auto renderer_2d::draw_quad(const renderer::camera* view_camera, const texture* texture, const core::transform& transform, const glm::vec4& color, const glm::vec2& size) const -> void
 	{
-	     //SDL_Log("Drawing a quad");
-
 
 		shader_program->bind();
 		if (texture != nullptr) 

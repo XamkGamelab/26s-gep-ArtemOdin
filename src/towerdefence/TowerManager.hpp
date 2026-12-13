@@ -1,6 +1,7 @@
 #pragma once
 #include "components/Enemy.hpp"
 #include "components/TowerRange.hpp"
+#include "core/UIElement.hpp"
 #include "TowerTypes.hpp"
 #include <map>
 
@@ -12,6 +13,7 @@ namespace gep::towerdefence
 		using TowerRange = core::component::TowerRange;
 		using TowerType = towertypes::TowerType;
 		using TowerConfig = towertypes::TowerConfig;
+		using UIElement = core::UIElement;
 
 	public:
 		static auto instance() -> TowerManager&
@@ -26,6 +28,8 @@ namespace gep::towerdefence
 		TowerManager operator=(TowerManager&&) = delete;
 
 		auto Update(float deltaTime) noexcept -> void;
+
+		auto UpdateMenu(int money) noexcept -> void;
 
 		auto EnemyRemoved(Enemy* enemy) noexcept -> void;
 
@@ -42,9 +46,9 @@ namespace gep::towerdefence
 			return spawnedTowerRanges;
 		}
 
-		auto GetTowerPrice(TowerType type)  noexcept -> int 
+		auto GetTowerPrice(TowerType type) const -> int 
 		{
-			TowerConfig* config = &towerConfigs[type];
+			const TowerConfig* config = &towerConfigs.at(type);
 
 			return config->buildPrice;
 		}
@@ -58,8 +62,12 @@ namespace gep::towerdefence
 		~TowerManager() = default;
 
 		auto Start() noexcept -> void;
+		auto CreateShopElement(TowerType type, const char* name, glm::vec3 backgroundPos, float offset) noexcept -> void;
 
 		std::map<TowerType, TowerConfig> towerConfigs;
 		std::vector<TowerRange*> spawnedTowerRanges;
+		UIElement* shopBackGround;
+		std::map<TowerType, UIElement*> towerShopElements;
+
 	};
 }

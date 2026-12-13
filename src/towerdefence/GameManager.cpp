@@ -2,27 +2,63 @@
 #include "TowerManager.hpp"
 #include "EnemyManager.hpp"
 #include <SDL3/SDL_log.h>
+#include "core/UIManager.hpp"
+#include "core/game_object.hpp"
+#include "core/Scene.hpp"
+#include "core/ResourceManager.hpp"
+#include "components/SpriteRenderer.hpp"
+#include <vector>
 
 namespace gep::towerdefence
 {
+	using UIManager = core::UIManager;
+	using UIElement = core::UIElement;
 
 	auto GameManager::Start() noexcept -> void
 	{
 		towerPlacements =
 		{
-			glm::vec3(-3.5f,  3.0f, 0.0f),
-			glm::vec3(-1.5f,  3.0f, 0.0f),
-			glm::vec3(-1.5f, -1.0f, 0.0f),
+			glm::vec3(-7.4f, -1.4f, 0.0f), 
+			glm::vec3(-4.4f, 0.0f, 0.0f),
+			glm::vec3(-4.4f, -1.4f, 0.0f), 
+			glm::vec3(-1.2f, -1.4f, 0.0f), 
+			glm::vec3(-1.2f,  0.0f, 0.0f), 
+			glm::vec3(2.2f,  0.2f, 0.0f),
+			glm::vec3(2.2f, -1.4f, 0.0f), 
+			glm::vec3(5.5f, -1.4f, 0.0f),
+			glm::vec3(5.5f,  1.4f, 0.0f), 
+			glm::vec3(7.7f,  1.4f, 0.0f),
 		};
 
-		occupiedPlacements =
+		for (int i = 0; i < towerPlacements.size(); i++)
 		{
-			nullptr,
-			nullptr,
-			nullptr,
-		};
+			occupiedPlacements.push_back(nullptr);
+			UIElement* TowerSlot = UIManager::instance().CreateUIElement("TowerSlot", towerPlacements[i]);
+			TowerSlot->CreateImage(nullptr, glm::vec4{ 1.0f, 1.0f, 1.0f, 1.0f }, glm::vec3{ 0.0f }, glm::vec3{ 1.0f }, glm::vec3{ 1.0f });
+			TowerSlot->CreateText((std::to_string(i+1)).c_str(), SDL_Color(0, 0, 0, 255), glm::vec3{0.0f}, 1.0f);
+			TowerSlot->SetActive(false);
+			placementElements.push_back(TowerSlot);
+		}
 
-		GameOver();
+
+		UIElement* GameOverText = UIManager::instance().CreateUIElement("GameOverWindow", glm::vec3{ 0.0f, 3.0f, 0.0f });
+
+		GameOverText->CreateText(" ", SDL_Color{ 255,255,255,255 }, glm::vec3{ 0.0f }, 0.5f);
+
+
+
+		UIElement* HealthText = UIManager::instance().CreateUIElement("HealthWindow", glm::vec3{ 0.0f, 4.5f, 0.0f });
+
+		HealthText->CreateText("HEALTH: 0", SDL_Color{ 255,0,0,255 }, glm::vec3{ 0.0f }, 0.5f);
+
+
+		UIElement* MoneyText = UIManager::instance().CreateUIElement("MoneyWindow", glm::vec3{ 0.0f, 4.0f, 0.0f });
+
+		MoneyText->CreateText("MONEY: 0", SDL_Color{ 0,255,0,255 }, glm::vec3{ 0.0f }, 0.5f);
+
+
+		GameOver("PRESS SPACE TO START THE GAME");
+
 	}
 
 	auto GameManager::Update(float deltaTime) noexcept -> void
@@ -33,14 +69,23 @@ namespace gep::towerdefence
 	auto GameManager::UpdateMoney(float delta) noexcept -> void 
 	{
 		money += static_cast<int>(delta);
+
+		UIManager::instance().GetUIElement("MoneyWindow")->ChangeText(("MONEY: " + std::to_string(money)).c_str());
+
+		TowerManager::instance().UpdateMenu(money);
 	}
 
 	auto GameManager::UpdateHealth(float delta) noexcept -> void
 	{
 		health += static_cast<int>(delta);
-		SDL_Log("Health left %i", health);
+
 		if (health <= 0)
-			GameOver();
+			health = 0;
+
+		UIManager::instance().GetUIElement("HealthWindow")->ChangeText(("HEALTH: " + std::to_string(health)).c_str());
+
+		if (health <= 0)
+			GameOver("YOU LOST! PRESS SPACE TO CONTINUE");
 	}
 
 	auto GameManager::NumberPressed(int chosenNum) noexcept -> void
@@ -57,9 +102,11 @@ namespace gep::towerdefence
 		}
 		else if(!isPlacing)
 		{
+			if (chosenNum >= 3)
+				return;
+
 			auto type = static_cast<TowerType>(chosenNum);
 			ChooseTowerToBuild(type);
-			isPlacing = true;
 		}
 		else if (isPlacing) 
 		{
@@ -67,6 +114,9 @@ namespace gep::towerdefence
 
 			if (!occupiedPlacements[chosenNum])
 			{
+				placementElements[chosenNum]->SetInteractable(true);
+				placementElements[currentSlot]->SetInteractable(false);
+
 				placingPos = towerPlacements[chosenNum];
 				currentSlot = chosenNum;
 
@@ -99,6 +149,19 @@ namespace gep::towerdefence
 
 		currentTower = TowerManager::instance().SpawnTower(placingPos, towerType);
 		TowerManager::instance().ShowRanges(true);
+
+		for (int i = 0; i < occupiedPlacements.size(); i++)
+		{
+			if(occupiedPlacements[i] == nullptr)
+			{
+				placementElements[i]->SetActive(true);
+				placementElements[i]->SetInteractable(false);
+			}
+		}
+
+		placementElements[currentSlot]->SetInteractable(true);
+
+		isPlacing = true;
 	}
 
 	auto GameManager::ChooseUpgradeSlot(int chosenSlot) noexcept -> void
@@ -108,12 +171,16 @@ namespace gep::towerdefence
 			return;
 
 		if (currentTower != nullptr)
+		{
 			currentTower->ShowRange(false);
-
+			currentTower->GetUpgradeElement()->SetInteractable(false);
+		}
 
 		currentTower = occupiedPlacements[chosenSlot];
 
 		currentTower->ShowRange(true);
+
+		currentTower->GetUpgradeElement()->SetInteractable(true);
 	}
 
 	auto GameManager::ConfirmAction() noexcept -> void
@@ -123,25 +190,28 @@ namespace gep::towerdefence
 
 		if (isPlacing) 
 		{
-			money -= currentPrice;
+			UpdateMoney(-currentPrice);
 			currentTower->ActivateRange();
+			currentTower->GetTower()->SetUpgradeElement();
 			occupiedPlacements[currentSlot] = currentTower;
 			TowerManager::instance().ShowRanges(false);
 			currentTower = nullptr;
 			isPlacing = false;
 			isUpgrading = false;
+
+			for(UIElement* placementElement : placementElements)
+			{
+				placementElement->SetActive(false);
+			}
 		}
 		else 
 		{
 			int upgradePrice = currentTower->GetTower()->GetUpgradePrice();
 
 			if (money > upgradePrice && currentTower->UpgradeTower())
-				money -= upgradePrice;
+				UpdateMoney(-upgradePrice);
 			
-		}
-
-		SDL_Log("Money left %i ", money);
-	
+		}	
 
 	}
 
@@ -159,6 +229,15 @@ namespace gep::towerdefence
 
 		currentSlot = occupiedSlot;
 
+		for (int i = 0; i < occupiedPlacements.size(); i++)
+		{
+			if (occupiedPlacements[i] != nullptr)
+			{
+				occupiedPlacements[i]->GetUpgradeElement()->SetActive(true);
+				occupiedPlacements[i]->GetUpgradeElement()->SetInteractable(false);
+			}
+		}
+
 		ChooseUpgradeSlot(currentSlot);
 	}
 
@@ -168,7 +247,10 @@ namespace gep::towerdefence
 			return;
 
 		if(isPlacing)
-		  TowerManager::instance().RemoveTower(currentTower);
+		{
+			TowerManager::instance().RemoveTower(currentTower);
+			TowerManager::instance().UpdateMenu(money);
+		}
 
 		TowerManager::instance().ShowRanges(false);
 
@@ -177,6 +259,20 @@ namespace gep::towerdefence
 		isPlacing = false;
 		isUpgrading = false;
 
+		for (UIElement* placementElement : placementElements)
+		{
+			placementElement->SetInteractable(false);
+			placementElement->SetActive(false);
+		}
+
+		for (int i = 0; i < occupiedPlacements.size(); i++)
+		{
+			if (occupiedPlacements[i] != nullptr)
+			{
+				occupiedPlacements[i]->GetUpgradeElement()->SetInteractable(false);
+				occupiedPlacements[i]->GetUpgradeElement()->SetActive(false);
+			}
+		}
 	}
 
 	auto GameManager::FirstAvailableSlot() noexcept -> int 
@@ -204,9 +300,11 @@ namespace gep::towerdefence
 				return -1;
 		}
 	}
-	auto GameManager::GameOver() noexcept -> void
+	auto GameManager::GameOver(const char* text) noexcept -> void
 	{
-		SDL_Log("Game Over, Press Space to Continue");
+
+		UIManager::instance().GetUIElement("GameOverWindow")->ChangeText(text);
+
 		gameOver = true;
 		CancelAction();
 		
@@ -220,17 +318,17 @@ namespace gep::towerdefence
 
 		EnemyManager::instance().GameOver();
 
-		occupiedPlacements =
+		for (int i = 0; i < towerPlacements.size(); i++)
 		{
-			nullptr,
-			nullptr,
-			nullptr,
-		};
+			occupiedPlacements[i] = 0;
+			placementElements[i]->SetActive(false);
+		}
 	}
 
 	auto GameManager::WaveOver() noexcept -> void
 	{
-		SDL_Log("Wave Over, Press Space to Continue");
+		UIManager::instance().GetUIElement("GameOverWindow")->ChangeText("WAVE OVER! PRESS SPACE TO CONTINUE");
+		UpdateMoney(50);
 		waveOver = true;
 	}
 
@@ -247,12 +345,19 @@ namespace gep::towerdefence
 		{
 			SDL_Log("Restarting Game");
 			gameOver = false;
+			waveOver = false;
 			EnemyManager::instance().StartNewGame();
 			TowerManager::instance().StartNewGame();
 
-			money = 1000;
-			health = 100;
+			money = 300;
+			health = 200;
+
+			UpdateMoney(0);
+			UpdateHealth(0);
 		}
+
+		UIManager::instance().GetUIElement("GameOverWindow")->ChangeText(" ");
+
 	}
 
 }

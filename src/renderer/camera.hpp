@@ -28,7 +28,8 @@ namespace gep::renderer
 
 		auto get_position() const noexcept -> glm::vec3;
 
-		
+		auto set_size(float width, float height, float size) noexcept -> void;
+
 
 	private:
 		float camera_width;

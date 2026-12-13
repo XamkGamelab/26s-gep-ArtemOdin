@@ -5,6 +5,13 @@
 namespace gep::core::component
 {
 
+	SpriteRenderer::SpriteRenderer(game_object* gameobject, int layer) : IDrawableComponent(gameobject) 
+	{
+
+		set_layer(layer);
+	
+	}
+
 	SpriteRenderer::~SpriteRenderer()
 	{
 
@@ -40,11 +47,16 @@ namespace gep::core::component
 
 	auto SpriteRenderer::set_layer(int value) noexcept -> void
 	{
-		layer = value;
+		renderlayer = value;
+
+		glm::vec3 position = glm::vec3{ owner->get_transform().get_position().x, owner->get_transform().get_position().y, renderlayer * 0.1f };
+
+		owner->get_transform().set_position(position);
 	}
 
 	auto SpriteRenderer::remove_texture() noexcept -> void
 	{
+		delete sprite_texture;
 		sprite_texture = nullptr;
 	}
 }

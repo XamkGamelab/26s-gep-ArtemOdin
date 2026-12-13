@@ -26,10 +26,15 @@ namespace gep::core::component
 		{
 			return tower;
 		}
-
+		
 		auto GetUpgradePrice() const noexcept -> int
 		{
 			return tower->upgradePrice;
+		}
+
+		auto GetUpgradeElement() const noexcept -> UIElement*
+		{
+			return tower->upgradeElement;
 		}
 		
 		auto ShowRange(bool value) noexcept -> void;

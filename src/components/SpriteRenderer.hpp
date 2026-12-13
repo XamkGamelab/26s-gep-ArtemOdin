@@ -11,7 +11,7 @@ namespace gep::core::component
 	class [[nodiscard]] SpriteRenderer: public IDrawableComponent
 	{
 	   public:
-		SpriteRenderer(game_object* gameobject) : IDrawableComponent(gameobject){}
+		   SpriteRenderer(game_object* gameobject, int layer);
 		~SpriteRenderer();
 
 		SpriteRenderer(const SpriteRenderer&) = delete;
@@ -32,11 +32,16 @@ namespace gep::core::component
 			return color;
 		}
 
+		auto Layer() const noexcept -> int
+		{
+			return renderlayer;
+		}
+
 	   private:
 		   renderer::texture* sprite_texture = nullptr;
 		   glm::vec4 color{ 1.0f };
 		   glm::vec2 size{ 1.0f };
-		   int layer = 0;
+		   int renderlayer = 0;
 	};
 
 	

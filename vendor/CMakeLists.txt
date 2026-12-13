@@ -21,6 +21,14 @@ FetchContent_Declare(
 )
 
 FetchContent_Declare(
+	SDL_ttf
+	GIT_REPOSITORY https://github.com/libsdl-org/SDL_ttf.git
+	GIT_TAG release-3.2.2 # a1ce3670aec736ecbf0936c43f2f0cc53aa61e5b
+	GIT_SHALLOW ON
+	GIT_PROGRESS ON
+)
+
+FetchContent_Declare(
 	glm
 	GIT_REPOSITORY https://github.com/g-truc/glm.git
 	GIT_TAG 1.0.3 # 8d1fd52e5ab5590e2c81768ace50c72bae28f2ed
@@ -48,6 +56,8 @@ set(SDLIMAGE_XPM OFF CACHE BOOL "Support loading XPM images" FORCE)
 set(SDLIMAGE_XV OFF CACHE BOOL "Support loading XV images" FORCE)
 
 FetchContent_MakeAvailable(SDL3 SDL3_image glm)
+
+FetchContent_MakeAvailable(SDL_ttf)
 
 add_library(GLAD STATIC
     "${CMAKE_CURRENT_SOURCE_DIR}/glad/src/gl.c"

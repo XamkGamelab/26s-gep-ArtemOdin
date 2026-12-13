@@ -6,16 +6,38 @@ namespace gep::renderer
 {
 	texture::texture(const char* t_path)
 	{
+		
 		auto img_file = IMG_Load(t_path);
 		if (!img_file)
 		{
 			SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
-				"Image failed to load: %s", SDL_GetError());
+			"Image failed to load: %s", SDL_GetError());
 			return;
 		}
+		
 
 		auto rgba_file = SDL_ConvertSurface(img_file, SDL_PIXELFORMAT_RGBA32);
 		SDL_DestroySurface(img_file);
+		if (!rgba_file)
+		{
+			SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
+				"Image format conversion failed: %s", SDL_GetError());
+			return;
+		}
+
+		init(rgba_file, false);
+	}
+
+	texture::texture(SDL_Surface* surface)
+	{
+		init(surface, true);
+	}
+
+	auto texture::init(SDL_Surface* surface, bool isText) noexcept -> void
+	{
+	
+		auto rgba_file = SDL_ConvertSurface(surface, SDL_PIXELFORMAT_RGBA32);
+		SDL_DestroySurface(surface);
 		if (!rgba_file)
 		{
 			SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
@@ -29,8 +51,17 @@ namespace gep::renderer
 		glBindTexture(GL_TEXTURE_2D, id);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+		if (isText)
+		{
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+		}
+		else
+		{
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+		}
 		glTexImage2D(
 			GL_TEXTURE_2D, 0, GL_RGBA,
 			rgba_file->w, rgba_file->h, 0,
@@ -42,6 +73,7 @@ namespace gep::renderer
 		height = rgba_file->h;
 
 		SDL_DestroySurface(rgba_file);
+	
 	}
 
 	texture::texture(texture&& rhs) noexcept : id(std::exchange(rhs.id, 0))

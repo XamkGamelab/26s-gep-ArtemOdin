@@ -39,6 +39,8 @@ namespace gep::core::component
 		if (gameOver)
 			return;
 
+		owner->get_component<SpriteRenderer>()->set_color(glm::mix(config.color, glm::vec4{1.0f, 0.0f, 0.0f, 1.0f}, 1.0f - health / config.health));
+
 		if (distance(owner->get_transform().get_position(), currentCheckpoint) > 0.1f)
 		{
 			glm::vec3 direction = glm::normalize(currentCheckpoint - owner->get_transform().get_position());
@@ -52,8 +54,8 @@ namespace gep::core::component
 			{
 				if(!towerdefence::GameManager::instance().gameOver)
 				{
-					towerdefence::GameManager::instance().UpdateHealth(-damage);
 					towerdefence::EnemyManager::instance().DeleteEnemy(this);
+					towerdefence::GameManager::instance().UpdateHealth(-damage);
 				}
 
 				//SDL_Log("GAME OVER");
@@ -70,6 +72,7 @@ namespace gep::core::component
 	{
 		//SDL_Log("Enemy damaged");
 		health -= damage;
+
 		if (health <= 0.0f)
 		{
 			towerdefence::GameManager::instance().UpdateMoney(reward);
@@ -77,6 +80,7 @@ namespace gep::core::component
 			//DL_Log("Enemy removed");
 		}
 	}
+
 	auto Enemy::GameOver() noexcept -> void
 	{
 		gameOver = true;

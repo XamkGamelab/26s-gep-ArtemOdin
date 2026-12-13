@@ -1,38 +1,4 @@
-#include <glad/gl.h>
 #include "game.hpp"
-
-#include <string>
-#include <SDL3/SDL_init.h>
-#include <SDL3/SDL_log.h>
-#include <SDL3/SDL_video.h>
-#include <SDL3/SDL_events.h>
-#include <SDL3/SDL_render.h>
-#include <SDL3/SDL_mouse.h>
-
-#include <SDL3_image/SDL_image.h>
-
-#include <glm/glm.hpp>
-#include <glm/fwd.hpp>
-#include <glm/gtc/quaternion.hpp>
-#include <glm/gtc/matrix_transform.hpp>
-
-#include "input/input_system.hpp"
-#include "time/time_system.hpp"
-#include "core/ResourceManager.hpp"
-#include "core/Scene.hpp"
-#include "towerdefence/EnemyManager.hpp"
-#include "towerdefence/TowerManager.hpp"
-#include "towerdefence/GameManager.hpp"
-#include "towerdefence/TowerTypes.hpp"
-
-#include "renderer/renderer_2d.hpp"
-#include "renderer/texture.hpp"
-#include "core/transform.hpp"
-#include "core/game_object.hpp"
-#include "core/IComponent.hpp"
-#include "components/SpriteRenderer.hpp"
-#include "renderer/camera.hpp"
-
 
 auto gep::game::init() noexcept -> bool
 {
@@ -43,12 +9,32 @@ auto gep::game::init() noexcept -> bool
 		return false;
 	}
 
+	if (!TTF_Init())
+	{
+		SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
+			"TTF_Init failed: %s", SDL_GetError());
+		return false;
+	}
+
+	textFont = TTF_OpenFont("assets/fonts/TD_Font.ttf", 80.0f);
+
+	if (textFont == nullptr)
+	{
+		SDL_Log("Font could not open");
+		return false;
+	}
+
 	SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 4);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 6);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
 
-	window_handle = SDL_CreateWindow("Gep", 1280, 720, SDL_WINDOW_RESIZABLE | SDL_WINDOW_OPENGL);
+	window_handle = SDL_CreateWindow("Tower Defence", 1280, 720, SDL_WINDOW_RESIZABLE | SDL_WINDOW_OPENGL);
+
+	const float aspectRatio = 16.0f / 9.0f;
+
+	SDL_SetWindowAspectRatio(window_handle, aspectRatio, aspectRatio);
+
 	if (window_handle == nullptr)
 	{
 		SDL_LogError(SDL_LOG_CATEGORY_VIDEO,
@@ -88,28 +74,24 @@ auto gep::game::run() -> void
 	int32_t window_height;
 	SDL_GetWindowSize(window_handle, &window_width, &window_height);
 
-	auto& renderer = gep::renderer::renderer_2d::instance();
+	float aspectRatio =  720.0f / 1280.0f;
+
+	auto& renderer = renderer::renderer_2d::instance();
 	auto& input_system = input::input_system::instance();
-	auto& time_system = gep::time::time_system::instance();
-	auto& resource_manager = gep::core::ResourceManager::instance();
-	auto& scene = gep::core::Scene::instance();
-	auto& enemy_manager = gep::towerdefence::EnemyManager::instance();
-	auto& tower_manager = gep::towerdefence::TowerManager::instance();
-	auto& game_manager = gep::towerdefence::GameManager::instance();
+	auto& time_system = time::time_system::instance();
+	auto& resource_manager = core::ResourceManager::instance();
+	auto& scene = core::Scene::instance();
+	auto& enemy_manager = towerdefence::EnemyManager::instance();
+	auto& tower_manager = towerdefence::TowerManager::instance();
+	auto& game_manager = towerdefence::GameManager::instance();
 
 	bool is_running = true;
 
-	glm::vec3 cam_position{ 1.0f, 1.0f, -10.0f };
+	glm::vec3 cam_position{ 0.0f, 0.0f, 10.0f };
 
-	renderer::camera* main_camera = scene.create_camera((float)window_width, (float)window_height, 3.0f);
+	renderer::camera* main_camera = scene.create_camera((float)window_width, (float)window_height, 5.0f);
 
 	main_camera->set_position(cam_position);
-
-	glm::vec3 x_axis{ 1.0f, 0.0f, 0.0f };
-	glm::vec3 y_axis{ 0.0f, 1.0f, 0.0f };
-	glm::vec3 z_axis{ 0.0f, 0.0f, 1.0f };
-
-	renderer::texture* defaultTexture = resource_manager.load_texture("assets/textures/awesomeface.png");
 
 	while (is_running)
 	{
@@ -125,11 +107,10 @@ auto gep::game::run() -> void
 				return;
 			}
 
-			if (event.type == SDL_EVENT_WINDOW_RESIZED)
+			if (event.type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED)
 			{
-				SDL_SetWindowSize(window_handle, window_width, window_height);
-				//SDL_GetWindowSize(window_handle, &window_width, &window_height);
-				SDL_Log("Window resized: %i %i", window_width, window_height);
+				glViewport(0, 0, event.window.data1, event.window.data2);
+				main_camera->set_size(window_width, window_height, 5.0f);
 			}
 
 			input_system.process_input(event);
@@ -149,6 +130,29 @@ auto gep::game::run() -> void
 
 		if (input_system.is_key_down(SDLK_3))
 			game_manager.NumberPressed(3);
+
+		if (input_system.is_key_down(SDLK_4))
+			game_manager.NumberPressed(4);
+
+		if (input_system.is_key_down(SDLK_5))
+			game_manager.NumberPressed(5);
+
+		if (input_system.is_key_down(SDLK_6))
+			game_manager.NumberPressed(6);
+
+		if (input_system.is_key_down(SDLK_7))
+			game_manager.NumberPressed(7);
+
+		if (input_system.is_key_down(SDLK_8))
+			game_manager.NumberPressed(8);
+
+		if (input_system.is_key_down(SDLK_9))
+			game_manager.NumberPressed(9);
+
+		if (input_system.is_key_down(SDLK_0))
+			game_manager.NumberPressed(10);
+
+
 
 		if (input_system.is_key_down(SDLK_U))
 			game_manager.BeginUpgrade();
@@ -177,6 +181,13 @@ auto gep::game::shutdown() noexcept -> void
 	{
 		SDL_DestroyWindow(window_handle);
 	}
+
+	if(textFont != nullptr)
+	{
+		TTF_CloseFont(textFont);
+	}
+
+	TTF_Quit();
 
 	SDL_Quit();
 }

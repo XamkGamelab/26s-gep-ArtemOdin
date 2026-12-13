@@ -53,7 +53,7 @@ namespace gep::towerdefence
 
 		int wave = 0;
 		int enemyCount = 6;
-		float enemyCountRate = 0.1f;
+		float enemyCountRate = 0.5f;
 		float spawnDelayMin = 1.0f;
 		float spawnDelayMax = 3.0f;
 
